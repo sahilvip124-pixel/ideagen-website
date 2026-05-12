@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IdeaGen — Fabric Calculator for Professionals</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--crimson:#ef233c;--crimson-dark:#d90429;--bg:#000;--text:#f8f9fa;--muted:#8d99ae;--border:rgba(255,255,255,0.08);--surface:rgba(255,255,255,0.03)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:#000;color:var(--text);overflow-x:hidden;
+  background-image:linear-gradient(rgba(239,35,60,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(239,35,60,0.025) 1px,transparent 1px);
+  background-size:48px 48px}
+h1,h2,h3,.heading{font-family:'Manrope',sans-serif;letter-spacing:-0.02em}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;background:rgba(0,0,0,0.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;color:var(--crimson);letter-spacing:-0.02em}
+.nav-logo span{color:white}
+.nav-links{display:flex;gap:32px;align-items:center}
+.nav-links a{font-size:12px;color:var(--muted);text-decoration:none;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;transition:color 0.2s}
+.nav-links a:hover{color:white}
+.nav-cta{padding:9px 22px;background:var(--crimson);color:white!important;border-radius:8px;font-weight:700!important;transition:all 0.2s!important;box-shadow:0 4px 16px rgba(239,35,60,0.3)}
+.nav-cta:hover{background:var(--crimson-dark)!important;transform:translateY(-1px)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 48px 60px;position:relative;overflow:hidden}
+.hero-glow{position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:800px;height:600px;background:radial-gradient(ellipse,rgba(239,35,60,0.12) 0%,transparent 70%);pointer-events:none}
+.hero-grid{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(239,35,60,0.1);border:1px solid rgba(239,35,60,0.25);border-radius:20px;padding:6px 16px;font-size:10px;color:var(--crimson);font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:24px}
+.hero h1{font-size:3.8rem;line-height:1.08;font-weight:800;margin-bottom:20px}
+.hero h1 em{color:var(--crimson);font-style:normal}
+.hero-desc{font-size:1rem;color:var(--muted);line-height:1.7;font-weight:300;margin-bottom:36px;max-width:480px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn-primary{padding:14px 32px;background:var(--crimson);color:white;border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s;box-shadow:0 4px 20px rgba(239,35,60,0.35);position:relative;overflow:hidden}
+.btn-primary:hover{background:var(--crimson-dark);transform:translateY(-2px);box-shadow:0 8px 28px rgba(239,35,60,0.5)}
+.btn-secondary{padding:14px 28px;background:transparent;color:white;border:1px solid rgba(255,255,255,0.15);border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s}
+.btn-secondary:hover{border-color:var(--crimson);color:var(--crimson)}
+
+/* MOCKUP CARD */
+.mockup{background:rgba(0,0,0,0.7);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,0.6),0 0 40px rgba(239,35,60,0.06);animation:float 5s ease-in-out infinite;position:relative}
+.mockup:hover{border-color:rgba(239,35,60,0.3)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.mockup-badge{position:absolute;top:-14px;right:20px;background:var(--crimson);color:white;font-family:'Manrope',sans-serif;font-size:9px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;padding:4px 14px;border-radius:20px;box-shadow:0 4px 16px rgba(239,35,60,0.4)}
+.mockup-title{font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--crimson);margin-bottom:18px}
+.mockup-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.mockup-field{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.mockup-label{font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.mockup-val{font-size:13px;color:white;font-weight:500}
+.mockup-result{background:linear-gradient(135deg,rgba(239,35,60,0.1),rgba(239,35,60,0.05));border:1px solid rgba(239,35,60,0.3);border-radius:10px;padding:16px;text-align:center;margin-top:14px}
+.mockup-result-label{font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.mockup-result-val{font-family:'Manrope',sans-serif;font-size:1.8rem;font-weight:800;color:var(--crimson)}
+
+/* STATS */
+.stats{background:rgba(239,35,60,0.04);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:48px}
+.stats-grid{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:40px;text-align:center}
+.stat-num{font-family:'Manrope',sans-serif;font-size:2.5rem;font-weight:800;color:var(--crimson);margin-bottom:6px}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em}
+
+/* FEATURES */
+.features{padding:100px 48px;max-width:1200px;margin:0 auto}
+.section-eyebrow{font-size:10px;color:var(--crimson);text-transform:uppercase;letter-spacing:0.15em;font-weight:700;margin-bottom:12px}
+.section-title{font-size:2.6rem;font-weight:800;margin-bottom:14px;line-height:1.1}
+.section-title em{color:var(--crimson);font-style:normal}
+.section-sub{font-size:1rem;color:var(--muted);font-weight:300;max-width:480px;line-height:1.7;margin-bottom:56px}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature-card{background:rgba(255,255,255,0.02);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:28px;transition:all 0.3s;cursor:default}
+.feature-card:hover{border-color:rgba(239,35,60,0.35);box-shadow:0 0 24px rgba(239,35,60,0.08);transform:translateY(-4px)}
+.feature-icon{width:44px;height:44px;background:rgba(239,35,60,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:16px}
+.feature-title{font-family:'Manrope',sans-serif;font-size:1rem;font-weight:700;margin-bottom:8px}
+.feature-desc{font-size:13px;color:var(--muted);line-height:1.6;font-weight:300}
+
+/* HOW */
+.how{background:rgba(255,255,255,0.01);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:100px 48px}
+.how-inner{max-width:900px;margin:0 auto}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:56px}
+.step{text-align:center}
+.step-num{width:52px;height:52px;background:var(--crimson);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-size:1.3rem;font-weight:800;margin:0 auto 16px;box-shadow:0 8px 24px rgba(239,35,60,0.35)}
+.step-title{font-family:'Manrope',sans-serif;font-size:1rem;font-weight:700;margin-bottom:8px}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.6;font-weight:300}
+
+/* PRICING */
+.pricing{padding:100px 48px;max-width:1100px;margin:0 auto;text-align:center}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px;text-align:left}
+.price-card{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:16px;padding:36px 28px;position:relative;transition:all 0.3s}
+.price-card:hover{transform:translateY(-4px)}
+.price-card.popular{border-color:var(--crimson);box-shadow:0 0 40px rgba(239,35,60,0.12)}
+.popular-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--crimson);color:white;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:4px 16px;border-radius:20px;white-space:nowrap}
+.plan-name{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;font-weight:600}
+.plan-price{font-family:'Manrope',sans-serif;font-size:2.8rem;font-weight:800;line-height:1;margin-bottom:4px}
+.plan-price span{font-size:1.1rem;color:var(--muted)}
+.plan-period{font-size:12px;color:var(--muted);margin-bottom:24px}
+.plan-divider{height:1px;background:var(--border);margin-bottom:24px}
+.plan-features{list-style:none}
+.plan-features li{font-size:13px;color:var(--muted);padding:6px 0;display:flex;align-items:center;gap:8px;font-weight:300}
+.plan-features li::before{content:'✓';color:var(--crimson);font-weight:700;flex-shrink:0}
+.plan-btn{width:100%;margin-top:28px;padding:13px;border-radius:10px;font-family:'Manrope',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;text-align:center;text-decoration:none;display:block;transition:all 0.2s;border:1px solid var(--crimson);color:var(--crimson);background:transparent}
+.plan-btn:hover{background:rgba(239,35,60,0.1)}
+.plan-btn.filled{background:var(--crimson);color:white}
+.plan-btn.filled:hover{background:var(--crimson-dark)}
+
+/* TRIAL */
+.trial{background:linear-gradient(135deg,rgba(239,35,60,0.08),rgba(0,0,0,0));border-top:1px solid var(--border);padding:100px 48px;text-align:center}
+.trial h2{font-size:2.8rem;font-weight:800;margin-bottom:12px}
+.trial h2 em{color:var(--crimson);font-style:normal}
+.trial p{font-size:1rem;color:var(--muted);margin-bottom:40px;font-weight:300}
+.trial-form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;max-width:560px;margin:0 auto}
+.trial-form input{flex:1;min-width:180px;padding:14px 18px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;font-family:'Inter',sans-serif;font-size:14px;color:white;outline:none;transition:border-color 0.2s}
+.trial-form input::placeholder{color:rgba(255,255,255,0.25)}
+.trial-form input:focus{border-color:rgba(239,35,60,0.5)}
+.trial-form button{padding:14px 28px;background:var(--crimson);color:white;border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.trial-form button:hover{background:var(--crimson-dark)}
+.trial-note{font-size:11px;color:rgba(255,255,255,0.3);margin-top:14px;letter-spacing:0.04em}
+.success-msg{background:rgba(239,35,60,0.1);border:1px solid rgba(239,35,60,0.3);border-radius:10px;padding:14px 24px;color:var(--crimson);font-size:13px;margin-top:20px;display:none}
+.success-msg.show{display:inline-block}
+
+/* FOOTER */
+footer{background:rgba(255,255,255,0.01);border-top:1px solid var(--border);padding:36px 48px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-logo{font-family:'Manrope',sans-serif;font-size:1.1rem;font-weight:800;color:var(--crimson)}
+.footer-logo span{color:white}
+.footer-text{font-size:11px;color:rgba(255,255,255,0.25);letter-spacing:0.04em}
+.footer-link{color:var(--crimson);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:0.06em}
+
+/* ANIMATIONS */
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:768px){
+  nav{padding:0 20px}
+  .nav-links{display:none}
+  .hero{padding:100px 20px 60px}
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero h1{font-size:2.4rem}
+  .stats{padding:40px 20px}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:24px}
+  .features,.how,.pricing,.trial{padding:60px 20px}
+  .features-grid,.steps-grid,.pricing-grid{grid-template-columns:1fr}
+  footer{padding:28px 20px;flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">IDEA<span>GEN</span></div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#trial" class="nav-cta">Free Trial</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-grid">
+    <div style="position:relative;z-index:1">
+      <div class="hero-tag">🇮🇳 Built for Indian Curtain Professionals</div>
+      <h1>Calculate Fabric.<br><em>Instantly.</em><br>Precisely.</h1>
+      <p class="hero-desc">Stop wasting time on manual calculations. IdeaGen gives curtain shops, interior designers, and fabric dealers an instant, accurate fabric calculator — with pricing, discounts, and professional invoices.</p>
+      <div class="hero-btns">
+        <a href="#trial" class="btn-primary">Start Free Trial →</a>
+        <a href="login.html" class="btn-secondary">Access Terminal</a>
+      </div>
+    </div>
+    <div style="position:relative;z-index:1">
+      <div class="mockup">
+        <div class="mockup-badge">Live Demo</div>
+        <div class="mockup-title">🧵 Fabric Calculator</div>
+        <div class="mockup-row">
+          <div class="mockup-field"><div class="mockup-label">Wall Height</div><div class="mockup-val">9 ft</div></div>
+          <div class="mockup-field"><div class="mockup-label">Wall Width</div><div class="mockup-val">12 ft</div></div>
+          <div class="mockup-field"><div class="mockup-label">Unit</div><div class="mockup-val">Feet</div></div>
+        </div>
+        <div class="mockup-row">
+          <div class="mockup-field"><div class="mockup-label">Main MRP</div><div class="mockup-val">₹850</div></div>
+          <div class="mockup-field"><div class="mockup-label">Discount</div><div class="mockup-val">20%</div></div>
+          <div class="mockup-field"><div class="mockup-label">Lining</div><div class="mockup-val">₹195</div></div>
+        </div>
+        <div class="mockup-result">
+          <div class="mockup-result-label">Grand Total</div>
+          <div class="mockup-result-val">₹14,280</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stats-grid">
+    <div class="fade-in"><div class="stat-num">30s</div><div class="stat-label">Avg Calculation Time</div></div>
+    <div class="fade-in"><div class="stat-num">0</div><div class="stat-label">Calculation Errors</div></div>
+    <div class="fade-in"><div class="stat-num">6+</div><div class="stat-label">Fabric Types</div></div>
+    <div class="fade-in"><div class="stat-num">100%</div><div class="stat-label">Cloud Based</div></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-eyebrow">Features</div>
+  <div class="section-title">Everything you need.<br><em>Nothing you don't.</em></div>
+  <div class="section-sub">Built specifically for curtain professionals in India.</div>
+  <div class="features-grid">
+    <div class="feature-card fade-in"><div class="feature-icon">📐</div><div class="feature-title">Smart Measurement</div><div class="feature-desc">Feet, Inch, CM, MM — auto conversion with panel calculation.</div></div>
+    <div class="feature-card fade-in"><div class="feature-icon">💰</div><div class="feature-title">Instant Pricing</div><div class="feature-desc">Main, Sheer, Border — each with own MRP and discount.</div></div>
+    <div class="feature-card fade-in"><div class="feature-icon">🪡</div><div class="feature-title">Lining Calculator</div><div class="feature-desc">Standard, Blackout 70%, Blackout 100% — fixed rates.</div></div>
+    <div class="feature-card fade-in"><div class="feature-icon">🧾</div><div class="feature-title">Proforma Invoice</div><div class="feature-desc">PDF + Excel + WhatsApp — professional invoice in one click.</div></div>
+    <div class="feature-card fade-in"><div class="feature-icon">🔒</div><div class="feature-title">Secure Access</div><div class="feature-desc">Per-user access codes. Revoke anytime. Device control.</div></div>
+    <div class="feature-card fade-in"><div class="feature-icon">☁️</div><div class="feature-title">Works Everywhere</div><div class="feature-desc">Mobile, tablet, laptop — anywhere, anytime.</div></div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="how">
+  <div class="how-inner">
+    <div class="section-eyebrow">How It Works</div>
+    <div class="section-title">Up and running <em>in minutes.</em></div>
+    <div class="steps-grid">
+      <div class="step fade-in"><div class="step-num">1</div><div class="step-title">Request Trial</div><div class="step-desc">Fill your name and WhatsApp. We set up your account within hours.</div></div>
+      <div class="step fade-in"><div class="step-num">2</div><div class="step-title">Get Access Key</div><div class="step-desc">Receive a unique access key on WhatsApp. Share with your team.</div></div>
+      <div class="step fade-in"><div class="step-num">3</div><div class="step-title">Start Calculating</div><div class="step-desc">Login and start instantly. No training needed.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="section-eyebrow">Pricing</div>
+  <div class="section-title">Simple, <em>honest</em> pricing.</div>
+  <div class="pricing-grid">
+    <div class="price-card fade-in">
+      <div class="plan-name">Individual</div>
+      <div class="plan-price"><span>₹</span>299</div>
+      <div class="plan-period">per month · 1 user</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>1 user access</li><li>All fabric types</li><li>Lining calculator</li><li>Mobile friendly</li><li>7 days free trial</li>
+      </ul>
+      <a href="#trial" class="plan-btn">Start Free Trial</a>
+    </div>
+    <div class="price-card popular fade-in">
+      <div class="popular-badge">Most Popular</div>
+      <div class="plan-name">Shop Plan</div>
+      <div class="plan-price"><span>₹</span>999</div>
+      <div class="plan-period">per month · 5 users</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>5 user access codes</li><li>All fabric types</li><li>Invoice generation</li><li>Admin control panel</li><li>7 days free trial</li>
+      </ul>
+      <a href="#trial" class="plan-btn filled">Start Free Trial</a>
+    </div>
+    <div class="price-card fade-in">
+      <div class="plan-name">Annual</div>
+      <div class="plan-price"><span>₹</span>2,499</div>
+      <div class="plan-period">per year · 5 users</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>5 user access codes</li><li>All fabric types</li><li>Invoice generation</li><li>Admin control panel</li><li>Save ₹9,489/year</li>
+      </ul>
+      <a href="#trial" class="plan-btn">Start Free Trial</a>
+    </div>
+  </div>
+</section>
+
+<!-- TRIAL -->
+<section class="trial" id="trial">
+  <h2>Start your <em>free trial</em> today.</h2>
+  <p>7 days free. No credit card. No commitment.</p>
+  <div class="trial-form">
+    <input type="text" id="trialName" placeholder="Your Name">
+    <input type="tel" id="trialPhone" placeholder="WhatsApp Number">
+    <button onclick="submitTrial()">Get Access →</button>
+  </div>
+  <div class="trial-note">We'll send your access key on WhatsApp within a few hours.</div>
+  <div class="success-msg" id="successMsg">✅ Request received! We'll contact you on WhatsApp shortly.</div>
+</section>
+
+<footer>
+  <div class="footer-logo">IDEA<span>GEN</span></div>
+  <div class="footer-text">© 2026 IdeaGen. Built for Indian curtain professionals.</div>
+  <a href="login.html" class="footer-link">Access Terminal →</a>
+</footer>
+
+<script>
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.12});
+document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
+
+function submitTrial(){
+  const name=document.getElementById('trialName').value.trim();
+  const phone=document.getElementById('trialPhone').value.trim();
+  if(!name||!phone){alert('Please enter name and WhatsApp number.');return}
+  document.getElementById('successMsg').classList.add('show');
+  const msg=encodeURIComponent('Hi! I want a FREE TRIAL for IdeaGen Fabric Calculator.\n\nName: '+name+'\nWhatsApp: '+phone);
+  window.open('https://wa.me/919599475637?text='+msg,'_blank');
+  document.getElementById('trialName').value='';
+  document.getElementById('trialPhone').value='';
+}
+</script>
+</body>
+</html>

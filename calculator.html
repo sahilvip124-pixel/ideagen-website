@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fabric Length Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #ef233c;
+    --crimson-dark: #d90429;
+    --bg: #000;
+    --card: rgba(255,255,255,0.02);
+    --accent: #ef233c;
+    --accent2: rgba(239,35,60,0.35);
+    --text: #f8f9fa;
+    --muted: #8d99ae;
+    --border: rgba(255,255,255,0.08);
+    --success: #10b981;
+    --success-light: rgba(16,185,129,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #000;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(239,35,60,0.1) 0%, transparent 60%),
+      linear-gradient(rgba(239,35,60,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(239,35,60,0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+  }
+  .container {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 760px;
+    width: 100%;
+    box-shadow: 0 8px 40px rgba(44,36,22,0.12), 0 2px 8px rgba(44,36,22,0.06);
+    border: 1px solid var(--border);
+  }
+  .header { text-align: center; margin-bottom: 32px; }
+  .header h1 { font-family: 'Manrope', sans-serif; font-weight: 800; letter-spacing: -0.02em; color: var(--crimson); font-size: 2rem; margin-bottom: 6px; }
+  .header p { color: var(--muted); font-size: 0.9rem; font-weight: 300; }
+  .divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(239,35,60,0.5), transparent);
+    margin: 0 auto 28px; width: 80%; border-radius: 2px;
+  }
+  .section-label {
+    font-size: 0.72rem; font-weight: 600; color: var(--crimson);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .optional-note {
+    font-size: 0.72rem; color: var(--muted); margin-bottom: 16px; font-style: italic;
+  }
+  .or-divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 4px 0 18px; color: var(--muted); font-size: 0.78rem;
+  }
+  .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* Grids */
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+
+  /* Fabric row: name | MRP | discount */
+  .fabric-row {
+    display: grid;
+    grid-template-columns: 1.8fr 1.2fr 1fr;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    background: #000;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+  }
+  .fabric-row .row-title {
+    font-size: 0.76rem; font-weight: 600; color: var(--crimson);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .field-label { font-size: 0.75rem; font-weight: 500; color: var(--muted); margin-bottom: 5px; display: block; }
+  .field-hint  { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; font-weight: 300; line-height: 1.4; min-height: 28px; }
+
+  input[type="number"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--card);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="number"]:focus, select:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(212,165,116,0.18);
+  }
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7a65' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-color: var(--card);
+  }
+  .mtr-input { border-color: var(--accent2) !important; background: #fffbf5 !important; }
+  .border-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.2fr 1fr;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    background: #000;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+  }
+  .border-row .row-title {
+    font-size: 0.76rem; font-weight: 600; color: var(--crimson);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .no-discount-badge {
+    display: inline-block; margin-top: 6px;
+    font-size: 0.68rem; background: rgba(239,35,60,0.08); color: var(--crimson);
+    border: 1px solid rgba(239,35,60,0.2); border-radius: 20px; padding: 2px 8px; font-weight: 500;
+  }
+  .checkbox-label {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 8px; font-size: 0.76rem; color: var(--muted); cursor: pointer;
+  }
+  .checkbox-label input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--crimson); cursor: pointer; }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 8px; }
+  .calc-btn {
+    flex: 1; padding: 15px; background: var(--accent); color: white; border: none;
+    border-radius: 12px; font-family: 'Inter', sans-serif; font-size: 1rem;
+    font-weight: 500; cursor: pointer; letter-spacing: 0.04em;
+    transition: background 0.2s, transform 0.1s; box-shadow: 0 4px 14px rgba(184,92,42,0.25);
+  }
+  .calc-btn:hover { background: #a04f22; }
+  .calc-btn:active { transform: scale(0.98); }
+  .steps-btn {
+    padding: 15px 20px; background: transparent; color: var(--crimson);
+    border: 1.5px solid var(--accent2); border-radius: 12px;
+    font-family: 'Inter', sans-serif; font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; white-space: nowrap; display: none; transition: background 0.2s;
+  }
+  .steps-btn.visible { display: block; }
+  .steps-btn:hover { background: rgba(239,35,60,0.08); }
+
+  .error-box {
+    margin-top: 14px; background: rgba(239,35,60,0.06); border: 1px solid rgba(239,35,60,0.2);
+    border-radius: 10px; padding: 12px 16px; color: #c0392b; font-size: 0.87rem; display: none;
+  }
+  .error-box.show { display: block; }
+
+  .result-box {
+    margin-top: 28px; background: linear-gradient(135deg, #f0ebe0, #e8dfd0);
+    border-radius: 14px; padding: 24px; border: 1px solid var(--border); display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .result-box.show { display: block; }
+
+  .steps-panel { margin-bottom: 20px; display: none; animation: fadeIn 0.3s ease; }
+  .steps-panel.show { display: block; }
+  .steps-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 10px; }
+  .result-steps { list-style: none; }
+  .result-steps li {
+    font-size: 0.83rem; color: var(--muted); padding: 6px 0;
+    display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px dashed var(--border);
+  }
+  .result-steps li:last-child { border: none; }
+  .step-num {
+    width: 20px; height: 20px; background: var(--accent2); color: white;
+    border-radius: 50%; font-size: 0.68rem; display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0; font-weight: 600; margin-top: 1px;
+  }
+
+  .result-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 12px; }
+  .result-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .result-card {
+    background: var(--card); border-radius: 12px; padding: 16px;
+    border: 1.5px solid var(--border); text-align: center;
+  }
+  .result-card.full  { grid-column: 1 / -1; border-color: var(--accent2); background: var(--success-light); }
+  .result-card.grand { grid-column: 1 / -1; border-color: var(--crimson); background: linear-gradient(135deg,#fff3ec,#fde8d8); }
+  .rc-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .rc-value { font-family: 'Manrope', sans-serif; font-weight: 800; letter-spacing: -0.02em; font-size: 1.4rem; color: var(--success); font-weight: 700; }
+  .rc-value.big { font-size: 1.8rem; }
+  .rc-value.accent { color: var(--crimson); }
+  .rc-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .manual-qty-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px;
+  }
+  .manual-qty-row label {
+    font-size: .72rem; color: var(--muted); white-space: nowrap;
+  }
+  .manual-qty-input {
+    width: 100px !important; padding: 6px 10px !important;
+    font-size: .85rem !important; border: 1.5px solid var(--border);
+    border-radius: 8px; font-family: 'DM Sans',sans-serif;
+    color: var(--text); background: #fffbf5; outline: none;
+  }
+  .manual-qty-input:focus { border-color: var(--accent2); }
+  .auto-badge {
+    font-size: .68rem; color: var(--muted); background: #000;
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 2px 8px; white-space: nowrap;
+  }
+
+
+  /* Invoice Mode */
+  .invoice-toggle { display:flex; align-items:center; justify-content:space-between; background:var(--bg); border-radius:12px; padding:14px 18px; margin-bottom:20px; border:1.5px solid var(--border); }
+  .invoice-toggle-label { font-size:.88rem; font-weight:500; color:var(--text); }
+  .invoice-toggle-sub { font-size:.74rem; color:var(--muted); margin-top:2px; }
+  .switch { position:relative; display:inline-block; width:48px; height:26px; }
+  .switch input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; cursor:pointer; inset:0; background:#e0d5c5; border-radius:26px; transition:.3s; }
+  .slider:before { position:absolute; content:""; height:20px; width:20px; left:3px; bottom:3px; background:white; border-radius:50%; transition:.3s; }
+  input:checked + .slider { background:var(--accent); }
+  input:checked + .slider:before { transform:translateX(22px); }
+  .client-form { background:var(--bg); border-radius:12px; padding:20px; margin-bottom:20px; border:1.5px solid var(--accent2); display:none; animation:fadeIn .3s ease; }
+  .client-form.show { display:block; }
+  .client-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  .client-field label { font-size:.74rem; color:var(--muted); display:block; margin-bottom:5px; font-weight:500; }
+  .client-field input { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:.9rem; color:var(--text); background:var(--card); outline:none; }
+  .client-field input:focus { border-color:var(--accent2); }
+  .add-invoice-btn { width:100%; padding:12px; background:var(--success); color:white; border:none; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:.92rem; font-weight:500; cursor:pointer; margin-top:12px; display:none; }
+  .add-invoice-btn.show { display:block; }
+  .add-invoice-btn:hover { background:#2d5a3d; }
+  .invoice-rooms { margin-top:16px; display:none; }
+  .invoice-rooms.show { display:block; }
+  .rooms-title { font-size:.75rem; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:.1em; margin-bottom:12px; }
+  .room-item { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--bg); border-radius:10px; margin-bottom:8px; border:1px solid var(--border); }
+  .room-name { font-size:.88rem; font-weight:500; color:var(--text); }
+  .room-total { font-size:.88rem; color:var(--success); font-weight:600; }
+  .room-delete { background:none; border:none; color:var(--danger); cursor:pointer; font-size:1rem; }
+  .rooms-grand { display:flex; justify-content:space-between; padding:12px 14px; background:linear-gradient(135deg,#fff3ec,#fde8d8); border-radius:10px; border:1.5px solid var(--accent2); margin-top:8px; }
+  .rooms-grand-label { font-size:.88rem; font-weight:600; color:var(--accent); }
+  .rooms-grand-value { font-size:1rem; font-weight:700; color:var(--accent); }
+  .gen-invoice-btn { width:100%; padding:14px; background:var(--accent); color:white; border:none; border-radius:12px; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:500; cursor:pointer; margin-top:12px; display:none; box-shadow:0 4px 14px rgba(184,92,42,.25); }
+  .gen-invoice-btn.show { display:block; }
+  .gen-invoice-btn:hover { background:#9e4e24; }
+  .room-input-row { display:flex; gap:10px; align-items:center; margin-top:8px; }
+  .room-input-row input { flex:1; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:.9rem; color:var(--text); background:var(--card); outline:none; }
+  .room-input-row input:focus { border-color:var(--accent2); }
+  .room-save-btn { padding:10px 18px; background:var(--success); color:white; border:none; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:.88rem; font-weight:500; cursor:pointer; white-space:nowrap; }
+
+</style>
+<script>
+const SUPABASE_URL = 'https://ttxsbsmshnhvqlxgnfcc.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eHNic21zaG5odnFseGduZmNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MTA1NzAsImV4cCI6MjA5MTQ4NjU3MH0.QNoXVzcNSz75FOFrdSJJB24dZ6qHpAdLKIIXwSCddCc';
+const EDGE_URL = 'https://ttxsbsmshnhvqlxgnfcc.supabase.co/functions/v1/auth';
+const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eHNic21zaG5odnFseGduZmNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MTA1NzAsImV4cCI6MjA5MTQ4NjU3MH0.QNoXVzcNSz75FOFrdSJJB24dZ6qHpAdLKIIXwSCddCc';
+
+async function callEdge(action, payload) {
+  const res = await fetch(EDGE_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + ANON_KEY
+    },
+    body: JSON.stringify({ action, payload })
+  });
+  return res.json();
+}
+
+const fcUser = sessionStorage.getItem('fc_user');
+if (!fcUser) { window.location.href = 'login.html'; }
+const userData = JSON.parse(fcUser || '{}');
+
+let bgStartTime = null;
+const BG_TIMEOUT_MS = 5 * 60 * 1000;
+
+async function checkAccess() {
+  if (!userData.code) { sessionStorage.clear(); window.location.href = 'login.html'; return; }
+  try {
+    const myToken = localStorage.getItem('fc_token_' + userData.code);
+    const result = await callEdge('check', { code: userData.code, deviceToken: myToken });
+    if (!result.valid) {
+      sessionStorage.clear();
+      localStorage.removeItem('fc_token_' + userData.code);
+      const msgs = { revoked: 'Your access has been revoked. Contact admin.', expired: 'Your access has expired. Contact admin.', kicked: 'Your device was removed by admin. Contact admin.' };
+      alert(msgs[result.reason] || 'Session ended. Please login again.');
+      window.location.href = 'login.html';
+    }
+  } catch(e) {}
+}
+
+// Check every 8 seconds (mobile + desktop)
+setInterval(checkAccess, 8000);
+
+// Tab visible again (PC + mobile browser)
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'hidden') {
+    bgStartTime = Date.now();
+  } else {
+    if (bgStartTime && (Date.now() - bgStartTime) > BG_TIMEOUT_MS) {
+      sessionStorage.clear();
+      alert('Session expired due to inactivity. Please login again.');
+      window.location.href = 'login.html';
+      return;
+    }
+    bgStartTime = null;
+    checkAccess();
+  }
+});
+
+// PC window focus
+window.addEventListener('focus', checkAccess);
+
+// Mobile — app wapas foreground mein aaye
+window.addEventListener('pageshow', function() { checkAccess(); });
+
+// Mobile touch — har touch par check
+document.addEventListener('touchstart', function() { checkAccess(); }, { passive: true });
+</script></head>
+<body>
+<div style="position:fixed;top:16px;right:20px;z-index:999;">
+  <span style="font-size:0.78rem;color:#8a7a65;margin-right:10px;">👤 <span id="loggedInName"></span></span>
+  <button onclick="sessionStorage.clear();window.location.href='index.html'" style="font-size:0.78rem;padding:6px 14px;background:#fffdf8;border:1px solid #e0d5c5;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--crimson);font-weight:700;letter-spacing:0.08em;font-family:'Manrope',sans-serif;">Logout</button>
+</div>
+<script>document.addEventListener('DOMContentLoaded',function(){const u=JSON.parse(sessionStorage.getItem('fc_user')||'{}');if(u.name)document.getElementById('loggedInName').textContent=u.name;});</script>
+<div class="container">
+  <div class="header">
+    <h1>Fabric Calculator</h1>
+    <p>All fields are optional — calculate with whatever you have</p>
+  </div>
+  <div class="divider"></div>
+
+  <!-- MEASUREMENTS -->
+  <div class="section-label">Measurements <span style="font-weight:300;text-transform:none;letter-spacing:0;font-size:0.7rem;color:var(--muted);">(optional)</span></div>
+  <div class="grid-3" style="margin-bottom:12px;">
+    <div>
+      <label class="field-label">Wall Height</label>
+      <div class="field-hint">Height of wall / curtain drop</div>
+      <input type="number" id="wallHeight" placeholder="e.g. 9" min="0" step="any">
+      <label class="checkbox-label">
+        <input type="checkbox" id="roundHeight"> Round off height
+      </label>
+    </div>
+    <div>
+      <label class="field-label">Wall Width</label>
+      <div class="field-hint">Width of wall / window</div>
+      <input type="number" id="wallWidth" placeholder="e.g. 12" min="0" step="any">
+    </div>
+    <div>
+      <label class="field-label">Measurement Unit</label>
+      <div class="field-hint">Unit for height &amp; width values</div>
+      <select id="unit">
+        <option value="">-- Select Unit --</option>
+        <option value="inch">Inch</option>
+        <option value="cm">CM</option>
+        <option value="feet">Feet</option>
+        <option value="mm">MM</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="or-divider">OR — enter fabric quantity directly</div>
+  <div style="margin-bottom:28px;">
+    <label class="field-label">Fabric Quantity (Metres)</label>
+    <div class="field-hint">If you already know the total metres needed, enter here — skips measurement calculation</div>
+    <input type="number" id="directMtr" class="mtr-input" placeholder="e.g. 18.5" min="0" step="any" style="max-width:220px;">
+  </div>
+
+  <!-- PRICING -->
+  <div class="section-label">Pricing <span style="font-weight:300;text-transform:none;letter-spacing:0;font-size:0.7rem;color:var(--muted);">(add only what you need)</span></div>
+
+  <!-- Main Curtain -->
+  <div class="fabric-row">
+    <div>
+      <div class="row-title">Main Curtain Fabric</div>
+      <div class="manual-qty-row">
+        <label>Manual Qty:</label>
+        <input type="number" class="manual-qty-input" id="mainManualQty" placeholder="mtr" min="0" step="any">
+        <span class="auto-badge" id="mainAutoLabel">Auto</span>
+      </div>
+    </div>
+    <div>
+      <label class="field-label">MRP (per mtr)</label>
+      <input type="number" id="mainMRP" placeholder="e.g. 850" min="0" step="any">
+    </div>
+    <div>
+      <label class="field-label">Discount %</label>
+      <input type="number" id="mainDiscount" placeholder="e.g. 20" min="0" max="100" step="any">
+    </div>
+  </div>
+
+  <!-- Sheer Curtain -->
+  <div class="fabric-row">
+    <div>
+      <div class="row-title">Sheer Curtain Fabric</div>
+      <div class="manual-qty-row">
+        <label>Manual Qty:</label>
+        <input type="number" class="manual-qty-input" id="sheerManualQty" placeholder="mtr" min="0" step="any">
+        <span class="auto-badge" id="sheerAutoLabel">Auto</span>
+      </div>
+    </div>
+    <div>
+      <label class="field-label">MRP (per mtr)</label>
+      <input type="number" id="sheerMRP" placeholder="e.g. 450" min="0" step="any">
+    </div>
+    <div>
+      <label class="field-label">Discount %</label>
+      <input type="number" id="sheerDiscount" placeholder="e.g. 15" min="0" max="100" step="any">
+    </div>
+  </div>
+
+  <!-- Border 1 -->
+  <div class="border-row">
+    <div>
+      <div class="row-title">Border 1</div>
+    </div>
+    <div>
+      <label class="field-label">Quantity (mtr)</label>
+      <input type="number" id="border1Qty" placeholder="e.g. 5" min="0" step="any">
+    </div>
+    <div>
+      <label class="field-label">MRP (per mtr)</label>
+      <input type="number" id="border1MRP" placeholder="e.g. 200" min="0" step="any">
+    </div>
+    <div>
+      <label class="field-label">Discount %</label>
+      <input type="number" id="border1Discount" placeholder="e.g. 10" min="0" max="100" step="any">
+    </div>
+  </div>
+
+  <!-- Border 2 -->
+  <div class="border-row">
+    <div>
+      <div class="row-title">Border 2</div>
+    </div>
+    <div>
+      <label class="field-label">Quantity (mtr)</label>
+      <input type="number" id="border2Qty" placeholder="e.g. 3" min="0" step="any">
+    </div>
+    <div>
+      <label class="field-label">MRP (per mtr)</label>
+      <input type="number" id="border2MRP" placeholder="e.g. 150" min="0" step="any">
+    </div>
+    <div>
+      <label class="field-label">Discount %</label>
+      <input type="number" id="border2Discount" placeholder="e.g. 10" min="0" max="100" step="any">
+    </div>
+  </div>
+
+  <!-- Lining -->
+  <div class="fabric-row" style="align-items:start;">
+    <div>
+      <div class="row-title">Lining Type</div>
+      <div class="manual-qty-row" style="margin-top:10px;">
+        <label>Manual Qty:</label>
+        <input type="number" class="manual-qty-input" id="liningManualQty" placeholder="mtr" min="0" step="any">
+        <span class="auto-badge" id="liningAutoLabel">Auto</span>
+      </div>
+    </div>
+    <div style="grid-column: span 2;">
+      <label class="field-label">Select Lining</label>
+      <select id="liningType">
+        <option value="0">No Lining</option>
+        <option value="195">Lining — Rs 195/mtr</option>
+        <option value="275">Blackout 70% — Rs 275/mtr</option>
+        <option value="475">Blackout 100% — Rs 475/mtr</option>
+      </select>
+      <div class="no-discount-badge">No discount on lining</div>
+    </div>
+  </div>
+
+
+  <!-- Invoice Mode Toggle -->
+  <div class="invoice-toggle">
+    <div>
+      <div class="invoice-toggle-label">📋 Invoice Mode</div>
+      <div class="invoice-toggle-sub">Switch ON to save rooms & generate Proforma Invoice</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="invoiceToggle" onchange="toggleInvoiceMode()">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <!-- Client Details (shown when invoice mode ON) -->
+  <div class="client-form" id="clientForm">
+    <div style="font-size:.78rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;">Client Details (Optional)</div>
+    <div class="client-grid">
+      <div class="client-field"><label>Client Name</label><input type="text" id="clientName" placeholder="e.g. Rahul Sharma"></div>
+      <div class="client-field"><label>Client Phone</label><input type="text" id="clientPhone" placeholder="e.g. 9876543210"></div>
+      <div class="client-field"><label>Client Address</label><input type="text" id="clientAddress" placeholder="e.g. Delhi"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="calc-btn" onclick="calculate()">Calculate</button>
+    <button class="steps-btn" id="stepsBtn" onclick="toggleSteps()">Show Steps</button>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="result-box" id="resultBox">
+    <div class="steps-panel" id="stepsPanel">
+      <div class="steps-title">Calculation Steps</div>
+      <ul class="result-steps" id="stepsList"></ul>
+      <div style="margin-bottom:16px;"></div>
+    </div>
+
+    <div class="result-title">Final Result</div>
+    <div class="result-cards" id="resultCards"></div>
+  </div>
+
+  <!-- Add to Invoice Button (shown after calculate in invoice mode) -->
+  <div class="room-input-row" id="addRoomRow" style="display:none;">
+    <input type="text" id="roomName" placeholder="Room name (e.g. Drawing Room, Bedroom...)">
+    <button class="room-save-btn" onclick="addToInvoice()">+ Add to Invoice</button>
+  </div>
+
+  <!-- Saved Rooms -->
+  <div class="invoice-rooms" id="invoiceRooms">
+    <div class="rooms-title">📋 Invoice Rooms</div>
+    <div id="roomsList"></div>
+    <div class="rooms-grand" id="roomsGrand">
+      <span class="rooms-grand-label">Invoice Total</span>
+      <span class="rooms-grand-value" id="roomsGrandTotal">Rs 0</span>
+    </div>
+    <button class="gen-invoice-btn show" onclick="generateInvoice()">🧾 Generate Invoice (PDF + Excel + WhatsApp)</button>
+  </div>
+
+</div>
+
+<script>
+function toInches(value, unit) {
+  if (unit === 'inch') return value;
+  if (unit === 'feet') return value * 12;
+  if (unit === 'cm')   return value / 2.54;
+  if (unit === 'mm')   return value / 25.4;
+  return value;
+}
+function fmt(n) {
+  return parseFloat(n.toFixed(2)).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function gv(id)  { return parseFloat(document.getElementById(id).value) || 0; }
+function gvRaw(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? null : v; }
+
+function toggleSteps() {
+  const panel = document.getElementById('stepsPanel');
+  const btn   = document.getElementById('stepsBtn');
+  panel.classList.toggle('show');
+  btn.textContent = panel.classList.contains('show') ? 'Hide Steps' : 'Show Steps';
+}
+
+function makeCard(label, value, sub, cls) {
+  return '<div class="result-card '+(cls||'')+'"><div class="rc-label">'+label+'</div><div class="rc-value '+(cls==='grand'?'big accent':'big')+'">'+value+'</div><div class="rc-sub">'+(sub||'')+'</div></div>';
+}
+
+function calculate() {
+  document.getElementById('errorBox').classList.remove('show');
+  document.getElementById('resultBox').classList.remove('show');
+  document.getElementById('stepsPanel').classList.remove('show');
+  document.getElementById('stepsBtn').classList.remove('visible');
+  document.getElementById('stepsBtn').textContent = 'Show Steps';
+
+  const steps = [];
+
+  // ── Fabric quantity ──────────────────────────────────────
+  let totalFabric = null;
+  const directMtr = gvRaw('directMtr');
+
+  if (directMtr !== null && directMtr > 0) {
+    totalFabric = directMtr;
+    steps.push('Fabric quantity entered directly: ' + totalFabric.toFixed(4) + ' mtr');
+  } else {
+    const heightRaw = gvRaw('wallHeight');
+    const widthRaw  = gvRaw('wallWidth');
+    const unit      = document.getElementById('unit').value;
+
+    if (heightRaw !== null && widthRaw !== null && unit) {
+      const heightInches = toInches(heightRaw, unit);
+      const hNote = unit==='feet'?heightRaw+' x 12':unit==='cm'?heightRaw+' / 2.54':unit==='mm'?heightRaw+' / 25.4':heightRaw+' (in)';
+      steps.push('Height → inches: ' + hNote + ' = ' + heightInches.toFixed(2) + ' in');
+
+      const heightPlus14 = heightInches + 14;
+      steps.push('Add 14 in allowance: ' + heightInches.toFixed(2) + ' + 14 = ' + heightPlus14.toFixed(2) + ' in');
+
+      const doRound   = document.getElementById('roundHeight').checked;
+      const fabricRaw = heightPlus14 / 39.50;
+      const fabricMtr = doRound ? Math.ceil(fabricRaw * 2) / 2 : fabricRaw;
+      steps.push('÷ 39.50: ' + heightPlus14.toFixed(2) + ' / 39.50 = ' + fabricRaw.toFixed(4) + (doRound ? ' → Rounded = ' + fabricMtr + ' mtr' : ' (no rounding)'));
+
+      const widthInches = toInches(widthRaw, unit);
+      const wNote = unit==='feet'?widthRaw+' x 12':unit==='cm'?widthRaw+' / 2.54':unit==='mm'?widthRaw+' / 25.4':widthRaw+' (in)';
+      steps.push('Width → inches: ' + wNote + ' = ' + widthInches.toFixed(2) + ' in');
+
+      const panelsRaw = widthInches / 20;
+      const panels    = Math.round(panelsRaw);
+      steps.push('Panels: ' + widthInches.toFixed(2) + ' / 20 = ' + panelsRaw.toFixed(4) + ' → ' + panels + ' panels');
+
+      totalFabric = fabricMtr * panels;
+      steps.push('Total fabric: ' + fabricMtr.toFixed(4) + ' x ' + panels + ' = ' + totalFabric.toFixed(4) + ' mtr');
+    }
+  }
+
+  // ── Pricing items ────────────────────────────────────────
+  // Manual qty override — if blank, use auto calculated (totalFabric)
+  const mainManual  = gvRaw('mainManualQty');
+  const sheerManual = gvRaw('sheerManualQty');
+  const liningManual = gvRaw('liningManualQty');
+
+  // Update auto badges
+  const mainAutoEl  = document.getElementById('mainAutoLabel');
+  const sheerAutoEl = document.getElementById('sheerAutoLabel');
+  const liningAutoEl = document.getElementById('liningAutoLabel');
+  if (mainAutoEl)  mainAutoEl.textContent  = (mainManual  && mainManual  > 0) ? mainManual.toFixed(2)+' mtr (manual)'  : (totalFabric ? totalFabric.toFixed(2)+' mtr (auto)' : 'Auto');
+  if (sheerAutoEl) sheerAutoEl.textContent = (sheerManual && sheerManual > 0) ? sheerManual.toFixed(2)+' mtr (manual)' : (totalFabric ? totalFabric.toFixed(2)+' mtr (auto)' : 'Auto');
+  if (liningAutoEl) liningAutoEl.textContent = (liningManual && liningManual > 0) ? liningManual.toFixed(2)+' mtr (manual)' : (totalFabric ? totalFabric.toFixed(2)+' mtr (auto)' : 'Auto');
+
+  const items = [
+    { key: 'main',    label: 'Main Curtain',  mrp: gvRaw('mainMRP'),    disc: gv('mainDiscount'),    ownQty: (mainManual  && mainManual  > 0) ? mainManual  : null },
+    { key: 'sheer',   label: 'Sheer Curtain', mrp: gvRaw('sheerMRP'),   disc: gv('sheerDiscount'),   ownQty: (sheerManual && sheerManual > 0) ? sheerManual : null },
+    { key: 'border1', label: 'Border 1',      mrp: gvRaw('border1MRP'), disc: gv('border1Discount'), ownQty: gvRaw('border1Qty') },
+    { key: 'border2', label: 'Border 2',      mrp: gvRaw('border2MRP'), disc: gv('border2Discount'), ownQty: gvRaw('border2Qty') },
+  ];
+
+  const liningPrice = gv('liningType');
+  const liningLabel = document.getElementById('liningType').options[document.getElementById('liningType').selectedIndex].text;
+
+  // At least something must be calculable
+  const hasFabric  = totalFabric !== null && totalFabric > 0;
+  const hasAnyItem = items.some(i => i.mrp !== null && i.mrp > 0) || liningPrice > 0;
+
+  if (!hasFabric && !hasAnyItem) {
+    const eb = document.getElementById('errorBox');
+    eb.textContent = 'Please enter at least a fabric quantity or measurement, or a fabric MRP to calculate.';
+    eb.classList.add('show');
+    return;
+  }
+
+  // ── Build result cards ───────────────────────────────────
+  let cards = '';
+  let grandTotal = 0;
+  const grandParts = [];
+
+  // Fabric quantity card
+  if (hasFabric) {
+    cards += makeCard('Total Fabric', totalFabric.toFixed(4) + ' Mtr', 'calculated quantity', '');
+  }
+
+  // Each fabric item
+  items.forEach(function(item) {
+    if (item.mrp === null || item.mrp <= 0) return;
+    const discRate = item.mrp * (1 - item.disc / 100);
+    steps.push(item.label + ' after ' + item.disc + '% discount: Rs ' + item.mrp + ' → Rs ' + discRate.toFixed(2) + '/mtr');
+
+    // Borders use their own qty; main/sheer use totalFabric
+    const useQty = (item.ownQty !== null && item.ownQty > 0) ? item.ownQty : (item.ownQty === null ? totalFabric : null);
+
+    if (useQty !== null && useQty > 0) {
+      const total = useQty * discRate;
+      grandTotal += total;
+      grandParts.push('Rs ' + fmt(total) + ' (' + item.label + ')');
+      steps.push(item.label + ' total: ' + useQty.toFixed(4) + ' mtr x Rs ' + discRate.toFixed(2) + ' = Rs ' + total.toFixed(2));
+      cards += makeCard(
+        item.label + ' — Total Cost',
+        'Rs ' + fmt(total),
+        useQty.toFixed(4) + ' mtr x Rs ' + fmt(discRate) + (item.disc > 0 ? ' (after ' + item.disc + '% off)' : ''),
+        'full'
+      );
+    } else {
+      // No qty available — show per-mtr rate only
+      cards += makeCard(
+        item.label + ' — Rate After Discount',
+        'Rs ' + fmt(discRate) + '/mtr',
+        'MRP Rs ' + item.mrp + (item.disc > 0 ? ' - ' + item.disc + '%' : ' (no discount)'),
+        ''
+      );
+    }
+  });
+
+  // Lining — use manual qty if provided, else auto
+  const liningQty = (liningManual && liningManual > 0) ? liningManual : totalFabric;
+  if (liningPrice > 0) {
+    if (liningQty && liningQty > 0) {
+      const liningTotal = liningQty * liningPrice;
+      grandTotal += liningTotal;
+      grandParts.push('Rs ' + fmt(liningTotal) + ' (Lining)');
+      steps.push('Lining (no discount): ' + liningQty.toFixed(4) + ' mtr x Rs ' + liningPrice + ' = Rs ' + liningTotal.toFixed(2));
+      cards += makeCard(
+        liningLabel.split('—')[0].trim() + ' — Total Cost',
+        'Rs ' + fmt(liningTotal),
+        liningQty.toFixed(4) + ' mtr x Rs ' + liningPrice + (liningManual&&liningManual>0?' (manual qty)':' (auto qty, no discount)'),
+        'full'
+      );
+    } else {
+      cards += makeCard(
+        liningLabel.split('—')[0].trim() + ' — Rate',
+        'Rs ' + liningPrice + '/mtr',
+        'Fixed rate — no discount',
+        ''
+      );
+    }
+  }
+
+  // Grand total only if we have fabric + at least one price
+  if (hasFabric && grandParts.length > 0) {
+    cards += makeCard(
+      'Grand Total',
+      'Rs ' + fmt(grandTotal),
+      grandParts.join(' + '),
+      'grand'
+    );
+  }
+
+  // Render steps
+  const ul = document.getElementById('stepsList');
+  ul.innerHTML = '';
+  steps.forEach(function(s, i) {
+    ul.innerHTML += '<li><span class="step-num">'+(i+1)+'</span>'+s+'</li>';
+  });
+
+  document.getElementById('resultCards').innerHTML = cards;
+  document.getElementById('resultBox').classList.add('show');
+  document.getElementById('stepsBtn').classList.add('visible');
+
+  // Build result for invoice
+  const invoiceItems = [];
+  items.forEach(function(item) {
+    if (item.mrp === null || item.mrp <= 0) return;
+    const discRate = item.mrp * (1 - item.disc / 100);
+    const useQty = (item.ownQty !== null && item.ownQty > 0) ? item.ownQty : (item.ownQty === null ? totalFabric : null);
+    if (useQty && useQty > 0) {
+      invoiceItems.push({ label: item.label, qty: useQty, mrp: item.mrp, disc: item.disc, rate: discRate, total: useQty * discRate });
+    } else if (useQty === null && item.mrp > 0) {
+      invoiceItems.push({ label: item.label, qty: null, mrp: item.mrp, disc: item.disc, rate: discRate, total: 0 });
+    }
+  });
+  if (liningPrice > 0 && liningQty && liningQty > 0) {
+    invoiceItems.push({ label: liningLabel.split('—')[0].trim(), qty: liningQty, mrp: liningPrice, disc: 0, noDisc: true, rate: liningPrice, total: totalFabric * liningPrice });
+  }
+
+  const summaryParts = [];
+  if (hasFabric) summaryParts.push(totalFabric.toFixed(2) + ' mtr');
+  summaryParts.push('Total: Rs ' + fmt(grandTotal));
+
+  lastResult = {
+    items: invoiceItems,
+    roomTotal: grandTotal,
+    summary: summaryParts.join(' | '),
+    totalFabric: totalFabric
+  };
+
+  showAddRoomRow(lastResult);
+}
+
+// ── INVOICE SYSTEM ──────────────────────────────────────────
+let invoiceRooms = [];
+let lastResult = null;
+
+function toggleInvoiceMode() {
+  const on = document.getElementById('invoiceToggle').checked;
+  document.getElementById('clientForm').classList.toggle('show', on);
+  if (!on) {
+    document.getElementById('addRoomRow').style.display = 'none';
+    document.getElementById('invoiceRooms').classList.remove('show');
+  }
+}
+
+function showAddRoomRow(result) {
+  const on = document.getElementById('invoiceToggle').checked;
+  if (!on) return;
+  lastResult = result;
+  document.getElementById('addRoomRow').style.display = 'flex';
+  document.getElementById('roomName').value = '';
+  document.getElementById('roomName').focus();
+}
+
+function addToInvoice() {
+  const roomName = document.getElementById('roomName').value.trim();
+  if (!roomName) { alert('Please enter a room name.'); return; }
+  if (!lastResult) { alert('Please calculate first.'); return; }
+
+  invoiceRooms.push({
+    name: roomName,
+    ...lastResult
+  });
+
+  document.getElementById('addRoomRow').style.display = 'none';
+  renderRooms();
+  document.getElementById('invoiceRooms').classList.add('show');
+}
+
+function renderRooms() {
+  const el = document.getElementById('roomsList');
+  let total = 0;
+  let html = '';
+  invoiceRooms.forEach((r, i) => {
+    total += r.roomTotal || 0;
+    html += '<div class="room-item">';
+    html += '<div><div class="room-name">🏠 ' + r.name + '</div>';
+    html += '<div style="font-size:.74rem;color:var(--muted);margin-top:2px;">' + (r.summary||'') + '</div></div>';
+    html += '<div style="display:flex;align-items:center;gap:10px;">';
+    html += '<span class="room-total">Rs ' + fmt(r.roomTotal||0) + '</span>';
+    html += '<button class="room-delete" onclick="removeRoom('+i+')">✕</button>';
+    html += '</div></div>';
+  });
+  el.innerHTML = html;
+  document.getElementById('roomsGrandTotal').textContent = 'Rs ' + fmt(total);
+}
+
+function removeRoom(i) {
+  invoiceRooms.splice(i, 1);
+  renderRooms();
+  if (invoiceRooms.length === 0) {
+    document.getElementById('invoiceRooms').classList.remove('show');
+  }
+}
+
+async function getNextInvoiceNumber() {
+  try {
+    const result = await callEdge('admin_action', { adminToken: 'system_log', operation: 'get_next_invoice_num' });
+    return result.invoice_number || 'INV-001';
+  } catch(e) { return 'INV-001'; }
+}
+
+async function generateInvoice() {
+  if (invoiceRooms.length === 0) { alert('No rooms added yet. Calculate and add rooms first.'); return; }
+
+  const userData = JSON.parse(sessionStorage.getItem('fc_user') || '{}');
+  const invoiceNum = await getNextInvoiceNumber();
+  const today = new Date();
+
+  // Fetch user company + bank details via Edge Function
+  let userDetails = {};
+  try {
+    const adminToken = sessionStorage.getItem('fc_admin_token') || 'system_log';
+    const d = await callEdge('admin_action', { adminToken: 'system_log', operation: 'get_users' });
+    if (d.data) {
+      const u = d.data.find(x => x.id === userData.id);
+      if (u) userDetails = u;
+    }
+  } catch(e) {}
+
+  const grandTotal = invoiceRooms.reduce((s, r) => s + (r.roomTotal||0), 0);
+  const clientName = document.getElementById('clientName').value.trim();
+  const clientPhone = document.getElementById('clientPhone').value.trim();
+  const clientAddress = document.getElementById('clientAddress').value.trim();
+
+  // Save to Supabase via Edge Function
+  try {
+    await callEdge('admin_action', { adminToken: 'system_log', operation: 'save_invoice', data: {
+        invoice_number: invoiceNum,
+        user_id: userData.id,
+        user_name: userData.name,
+        company_name: userDetails.company_name || '',
+        company_address: userDetails.company_address || '',
+        company_phone: userDetails.company_phone || '',
+        company_gst: userDetails.company_gst || '',
+        company_logo: userDetails.company_logo || '',
+        bank_name: userDetails.bank_name || '',
+        account_number: userDetails.account_number || '',
+        ifsc_code: userDetails.ifsc_code || '',
+        account_holder: userDetails.account_holder || '',
+        upi_id: userDetails.upi_id || '',
+        client_name: clientName,
+        client_phone: clientPhone,
+        client_address: clientAddress,
+        rooms: invoiceRooms,
+        grand_total: grandTotal
+      }});
+  } catch(e) {}
+
+  // Build invoice data object
+  const invoiceData = {
+    invoiceNum, today, userDetails, userData,
+    clientName, clientPhone, clientAddress,
+    rooms: invoiceRooms, grandTotal
+  };
+
+  // Generate all 3
+  generatePDF(invoiceData);
+  setTimeout(() => generateExcel(invoiceData), 800);
+  setTimeout(() => shareWhatsApp(invoiceData), 1200);
+}
+
+function buildInvoiceHTML(d) {
+  const dateStr = d.today.toLocaleDateString('en-IN', {day:'2-digit', month:'long', year:'numeric'});
+  let roomsHtml = '';
+
+  d.rooms.forEach(room => {
+    roomsHtml += `
+      <div class="room-section">
+        <div class="room-header">${room.name}</div>
+        <table class="items-table">
+          <thead><tr><th>Item</th><th>Qty (mtr)</th><th>MRP</th><th>Discount</th><th>Rate</th><th>Total</th></tr></thead>
+          <tbody>`;
+
+    if (room.items) {
+      room.items.forEach(item => {
+        roomsHtml += `<tr>
+          <td>${item.label}</td>
+          <td>${item.qty ? item.qty.toFixed(4) : '—'}</td>
+          <td>${item.mrp ? 'Rs '+fmt(item.mrp) : '—'}</td>
+          <td>${item.disc ? item.disc+'%' : item.noDisc ? 'No Disc.' : '—'}</td>
+          <td>${item.rate ? 'Rs '+fmt(item.rate) : '—'}</td>
+          <td>Rs ${fmt(item.total)}</td>
+        </tr>`;
+      });
+    }
+
+    roomsHtml += `</tbody></table>
+        <div class="room-total-row">Room Total: <strong>Rs ${fmt(room.roomTotal||0)}</strong></div>
+      </div>`;
+  });
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:white;color:#2c2416;padding:32px;font-size:13px}
+  .invoice-header{display:flex;justify-content:space-between;align-items:flex-start;background:#2c2416;color:white;padding:28px 32px;border-radius:12px 12px 0 0;margin-bottom:0}
+  .company-name{font-family:'Playfair Display',serif;font-size:22px;color:#d4a574;margin-bottom:6px}
+  .company-details{font-size:11px;color:rgba(255,255,255,.7);line-height:1.7}
+  .invoice-info{text-align:right}
+  .invoice-num{font-family:'Playfair Display',serif;font-size:18px;color:#d4a574}
+  .invoice-date{font-size:11px;color:rgba(255,255,255,.7);margin-top:4px}
+  .prepared-by{font-size:11px;color:rgba(255,255,255,.6);margin-top:4px}
+  .client-section{background:#f5f0e8;padding:16px 32px;margin-bottom:0;border-left:4px solid #b85c2a}
+  .client-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8a7a65;margin-bottom:4px}
+  .client-name{font-size:14px;font-weight:600;color:#2c2416}
+  .client-details{font-size:11px;color:#8a7a65;margin-top:2px}
+  .room-section{margin:16px 0;border:1px solid #e0d5c5;border-radius:8px;overflow:hidden}
+  .room-header{background:#b85c2a;color:white;padding:10px 16px;font-weight:600;font-size:13px;letter-spacing:.04em}
+  .items-table{width:100%;border-collapse:collapse}
+  .items-table th{background:#f5f0e8;padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#8a7a65;border-bottom:1px solid #e0d5c5}
+  .items-table td{padding:8px 12px;border-bottom:1px solid #f0ebe0;font-size:12px}
+  .items-table tr:last-child td{border-bottom:none}
+  .items-table tr:nth-child(even) td{background:#fafaf8}
+  .room-total-row{text-align:right;padding:10px 16px;background:#fef8f4;font-size:13px;color:#b85c2a;border-top:1px solid #e0d5c5}
+  .grand-section{background:linear-gradient(135deg,#2c2416,#4a3520);color:white;padding:20px 32px;margin-top:20px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+  .grand-label{font-size:13px;color:rgba(255,255,255,.7)}
+  .grand-value{font-family:'Playfair Display',serif;font-size:28px;color:#d4a574}
+  .bank-section{margin-top:20px;padding:16px;background:#f5f0e8;border-radius:8px;border:1px solid #e0d5c5}
+  .bank-title{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8a7a65;margin-bottom:10px;font-weight:600}
+  .bank-details{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;color:#2c2416}
+  .bank-row{display:flex;gap:8px}
+  .bank-label{color:#8a7a65;min-width:100px}
+  .footer-section{margin-top:20px;padding-top:16px;border-top:1px solid #e0d5c5;font-size:10px;color:#8a7a65;line-height:1.7}
+  .footer-title{font-weight:600;color:#2c2416;margin-bottom:6px;font-size:11px}
+  .signature-row{display:flex;justify-content:space-between;margin-top:30px;padding-top:20px;border-top:1px solid #e0d5c5}
+  .sig-line{text-align:center;font-size:11px;color:#8a7a65}
+  .sig-underline{width:160px;border-top:1px solid #2c2416;margin:0 auto 6px}
+  .thank-you{text-align:center;margin-top:20px;font-family:'Playfair Display',serif;color:#b85c2a;font-size:16px}
+  @media print{body{padding:16px}}
+</style>
+</head>
+<body>
+  <div class="invoice-header">
+    <div>
+      ${d.userDetails.company_logo ? '<img src="'+d.userDetails.company_logo+'" style="height:40px;margin-bottom:8px;display:block;">' : ''}
+      <div class="company-name">${d.userDetails.company_name || 'Company Name'}</div>
+      <div class="company-details">
+        ${d.userDetails.company_address ? d.userDetails.company_address + '<br>' : ''}
+        ${d.userDetails.company_phone ? '📞 ' + d.userDetails.company_phone : ''}
+        ${d.userDetails.company_gst ? ' &nbsp;|&nbsp; GST: ' + d.userDetails.company_gst : ''}
+      </div>
+    </div>
+    <div class="invoice-info">
+      <div class="invoice-num">${d.invoiceNum}</div>
+      <div class="invoice-date">Date: ${dateStr}</div>
+      <div class="prepared-by">Prepared by: ${d.userData.name || ''}</div>
+    </div>
+  </div>
+
+  ${(d.clientName || d.clientPhone || d.clientAddress) ? `
+  <div class="client-section">
+    <div class="client-label">Bill To</div>
+    <div class="client-name">${d.clientName || 'Client'}</div>
+    <div class="client-details">${[d.clientPhone, d.clientAddress].filter(Boolean).join(' | ')}</div>
+  </div>` : ''}
+
+  <div style="padding:0 0 0 0;">
+    ${roomsHtml}
+  </div>
+
+  <div class="grand-section">
+    <div class="grand-label">Grand Total (All Rooms)</div>
+    <div class="grand-value">Rs ${fmt(d.grandTotal)}</div>
+  </div>
+
+  ${(d.userDetails.bank_name || d.userDetails.account_number) ? `
+  <div class="bank-section">
+    <div class="bank-title">Bank Details</div>
+    <div class="bank-details">
+      ${d.userDetails.account_holder ? '<div class="bank-row"><span class="bank-label">Account Holder:</span><span>'+d.userDetails.account_holder+'</span></div>' : ''}
+      ${d.userDetails.bank_name ? '<div class="bank-row"><span class="bank-label">Bank:</span><span>'+d.userDetails.bank_name+'</span></div>' : ''}
+      ${d.userDetails.account_number ? '<div class="bank-row"><span class="bank-label">Account No:</span><span>'+d.userDetails.account_number+'</span></div>' : ''}
+      ${d.userDetails.ifsc_code ? '<div class="bank-row"><span class="bank-label">IFSC:</span><span>'+d.userDetails.ifsc_code+'</span></div>' : ''}
+      ${d.userDetails.upi_id ? '<div class="bank-row"><span class="bank-label">UPI:</span><span>'+d.userDetails.upi_id+'</span></div>' : ''}
+    </div>
+  </div>` : ''}
+
+  <div class="footer-section">
+    <div class="footer-title">Terms & Conditions</div>
+    All results are entirely dependent on the data provided by the user. Where the entered quantities and values are complete and accurate, the generated results and invoices will reflect a high level of accuracy. Where the entered data is approximate, incomplete, or rough, the generated results will likewise be estimates and may differ from actual measurements or outcomes. We do not accept responsibility for any errors, discrepancies, or inaccuracies arising from incorrect or incomplete user inputs.
+  </div>
+
+  <div class="signature-row">
+    <div class="sig-line"><div class="sig-underline"></div>Authorised Signature</div>
+    <div class="sig-line"><div class="sig-underline"></div>Client Signature</div>
+  </div>
+
+  <div class="thank-you">Thank You for Your Business! 🙏</div>
+</body>
+</html>`;
+}
+
+function generatePDF(d) {
+  const html = buildInvoiceHTML(d);
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+  win.onload = function() {
+    win.print();
+  };
+}
+
+function generateExcel(d) {
+  const dateStr = d.today.toLocaleDateString('en-IN');
+  let csv = 'PROFORMA INVOICE\n';
+  csv += 'Invoice No,' + d.invoiceNum + '\n';
+  csv += 'Date,' + dateStr + '\n';
+  csv += 'Prepared By,' + (d.userData.name||'') + '\n';
+  csv += 'Company,' + (d.userDetails.company_name||'') + '\n';
+  if (d.clientName) csv += 'Client,' + d.clientName + '\n';
+  if (d.clientPhone) csv += 'Client Phone,' + d.clientPhone + '\n';
+  if (d.clientAddress) csv += 'Client Address,' + d.clientAddress + '\n';
+  csv += '\n';
+  csv += 'Room,Item,Qty (mtr),MRP,Discount,Rate,Total\n';
+
+  d.rooms.forEach(room => {
+    if (room.items) {
+      room.items.forEach(item => {
+        csv += '"'+room.name+'","'+item.label+'",'
+          +(item.qty?item.qty.toFixed(4):'')+ ','
+          +(item.mrp?item.mrp:'')+ ','
+          +(item.disc?item.disc+'%':item.noDisc?'No Disc':'')+ ','
+          +(item.rate?item.rate.toFixed(2):'')+ ','
+          +item.total.toFixed(2)+'\n';
+      });
+    }
+    csv += ',Room Total,,,,,' + (room.roomTotal||0).toFixed(2) + '\n';
+    csv += '\n';
+  });
+
+  csv += ',,,,,,\n';
+  csv += 'GRAND TOTAL,,,,,,' + d.grandTotal.toFixed(2) + '\n';
+
+  if (d.userDetails.bank_name) {
+    csv += '\nBank Details\n';
+    csv += 'Bank,' + (d.userDetails.bank_name||'') + '\n';
+    csv += 'Account Holder,' + (d.userDetails.account_holder||'') + '\n';
+    csv += 'Account No,' + (d.userDetails.account_number||'') + '\n';
+    csv += 'IFSC,' + (d.userDetails.ifsc_code||'') + '\n';
+    if (d.userDetails.upi_id) csv += 'UPI,' + d.userDetails.upi_id + '\n';
+  }
+
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = d.invoiceNum + '.csv';
+  a.click();
+}
+
+function shareWhatsApp(d) {
+  const dateStr = d.today.toLocaleDateString('en-IN');
+  let msg = '🧵 *PROFORMA INVOICE*\n';
+  msg += '━━━━━━━━━━━━━━━━━━━━\n';
+  msg += '*' + (d.userDetails.company_name||'Company') + '*\n';
+  if (d.userDetails.company_phone) msg += '📞 ' + d.userDetails.company_phone + '\n';
+  msg += '\n';
+  msg += '*Invoice:* ' + d.invoiceNum + '\n';
+  msg += '*Date:* ' + dateStr + '\n';
+  if (d.clientName) msg += '*Client:* ' + d.clientName + '\n';
+  if (d.clientPhone) msg += '*Phone:* ' + d.clientPhone + '\n';
+  msg += '\n━━━━━━━━━━━━━━━━━━━━\n';
+
+  d.rooms.forEach(room => {
+    msg += '\n🏠 *' + room.name + '*\n';
+    if (room.items) {
+      room.items.forEach(item => {
+        msg += '• ' + item.label + ': Rs ' + fmt(item.total) + '\n';
+      });
+    }
+    msg += '_Room Total: Rs ' + fmt(room.roomTotal||0) + '_\n';
+  });
+
+  msg += '\n━━━━━━━━━━━━━━━━━━━━\n';
+  msg += '*GRAND TOTAL: Rs ' + fmt(d.grandTotal) + '*\n';
+
+  if (d.userDetails.bank_name) {
+    msg += '\n💳 *Bank Details*\n';
+    if (d.userDetails.account_holder) msg += 'Name: ' + d.userDetails.account_holder + '\n';
+    if (d.userDetails.bank_name) msg += 'Bank: ' + d.userDetails.bank_name + '\n';
+    if (d.userDetails.account_number) msg += 'A/C: ' + d.userDetails.account_number + '\n';
+    if (d.userDetails.ifsc_code) msg += 'IFSC: ' + d.userDetails.ifsc_code + '\n';
+    if (d.userDetails.upi_id) msg += 'UPI: ' + d.userDetails.upi_id + '\n';
+  }
+
+  msg += '\n_Thank You for Your Business!_ 🙏';
+
+  const phone = prompt('Client ka WhatsApp number daalo (with country code e.g. 919876543210):', '91');
+  if (phone) {
+    window.open('https://wa.me/' + phone.replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(msg), '_blank');
+  }
+}
+// ── END INVOICE SYSTEM ────────────────────────────────────────
+
+</script>
+</body>
+</html>

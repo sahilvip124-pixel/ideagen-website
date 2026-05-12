@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IdeaGen — Admin Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--crimson:#ef233c;--crimson-dark:#d90429;--bg:#000;--surface:rgba(255,255,255,0.03);--border:rgba(255,255,255,0.08);--text:#f8f9fa;--muted:#8d99ae;--success:#10b981;--danger:#ef233c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#000;color:var(--text);min-height:100vh;padding:24px;
+  background-image:linear-gradient(rgba(239,35,60,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(239,35,60,0.02) 1px,transparent 1px);
+  background-size:48px 48px}
+h1,h2,h3{font-family:'Manrope',sans-serif;letter-spacing:-0.02em}
+
+/* ADMIN LOGIN */
+.admin-login{max-width:400px;margin:80px auto;background:rgba(0,0,0,0.7);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:20px;padding:48px 40px;text-align:center;box-shadow:0 0 60px rgba(239,35,60,0.08)}
+.admin-login h2{font-size:1.8rem;font-weight:800;color:var(--crimson);margin-bottom:6px}
+.admin-login-sub{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:32px}
+.admin-login input{width:100%;padding:13px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-bottom:2px solid rgba(255,255,255,0.1);border-radius:8px;color:white;font-family:'Inter',sans-serif;font-size:1rem;outline:none;margin-bottom:14px;transition:all 0.2s}
+.admin-login input:focus{border-bottom-color:var(--crimson);background:rgba(255,255,255,0.05)}
+.admin-login input::placeholder{color:rgba(255,255,255,0.2)}
+.admin-login button{width:100%;padding:14px;background:var(--crimson);color:white;border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 20px rgba(239,35,60,0.35)}
+.admin-login button:hover{background:var(--crimson-dark)}
+.login-err{color:var(--crimson);font-size:12px;margin-top:10px;min-height:16px}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto 28px}
+.header-logo{font-family:'Manrope',sans-serif;font-size:1.4rem;font-weight:800;color:var(--crimson)}
+.header-logo span{color:white}
+.header-sub{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted)}
+.logout-btn{padding:8px 18px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:11px;cursor:pointer;transition:all 0.2s;letter-spacing:0.06em}
+.logout-btn:hover{border-color:var(--crimson);color:var(--crimson)}
+
+.container{max-width:1100px;margin:0 auto}
+
+/* CARDS */
+.card{background:rgba(255,255,255,0.02);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:18px;transition:border-color 0.3s}
+.card:hover{border-color:rgba(239,35,60,0.2)}
+.card-title{font-family:'Manrope',sans-serif;font-size:10px;font-weight:700;color:var(--crimson);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+
+/* FORM */
+.add-grid{display:grid;grid-template-columns:1fr 1fr 1fr 80px auto;gap:12px;align-items:end}
+.form-field label{font-size:9px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+.form-field input,.form-field textarea,.form-field select{width:100%;padding:10px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-bottom:2px solid rgba(255,255,255,0.08);border-radius:8px;color:white;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:all 0.2s}
+.form-field input:focus,.form-field textarea:focus,.form-field select:focus{border-bottom-color:var(--crimson);background:rgba(255,255,255,0.05)}
+.form-field input::placeholder{color:rgba(255,255,255,0.2)}
+.form-field textarea{resize:vertical;min-height:60px}
+.form-field select{cursor:pointer;background-color:rgba(0,0,0,0.5)}
+.form-field select option{background:#111}
+.add-btn{padding:10px 20px;background:var(--crimson);color:white;border:none;border-radius:8px;font-family:'Manrope',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all 0.2s}
+.add-btn:hover{background:var(--crimson-dark)}
+.save-btn{padding:8px 18px;background:var(--success);color:white;border:none;border-radius:8px;font-family:'Manrope',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+.save-btn:hover{opacity:0.85}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:8px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;padding:8px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text);vertical-align:middle;font-size:13px}
+tr:last-child td{border:none}
+tr:hover td{background:rgba(255,255,255,0.01)}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase}
+.badge.active{background:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.2)}
+.badge.inactive{background:rgba(239,35,60,0.1);color:var(--crimson);border:1px solid rgba(239,35,60,0.2)}
+.badge.expired{background:rgba(255,165,0,0.1);color:orange;border:1px solid rgba(255,165,0,0.2)}
+.device-pill{display:inline-block;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:20px;padding:2px 8px;font-size:10px;color:var(--muted)}
+
+/* ACTION BUTTONS */
+.action-btn{padding:4px 9px;border-radius:6px;border:none;font-family:'Inter',sans-serif;font-size:10px;cursor:pointer;font-weight:600;margin:1px;white-space:nowrap;letter-spacing:0.04em;transition:all 0.15s}
+.btn-revoke{background:rgba(239,35,60,0.1);color:var(--crimson);border:1px solid rgba(239,35,60,0.2)}
+.btn-revoke:hover{background:rgba(239,35,60,0.2)}
+.btn-enable{background:rgba(16,185,129,0.1);color:#10b981;border:1px solid rgba(16,185,129,0.2)}
+.btn-enable:hover{background:rgba(16,185,129,0.2)}
+.btn-extend{background:rgba(59,130,246,0.1);color:#60a5fa;border:1px solid rgba(59,130,246,0.2)}
+.btn-extend:hover{background:rgba(59,130,246,0.2)}
+.btn-device{background:rgba(139,92,246,0.1);color:#a78bfa;border:1px solid rgba(139,92,246,0.2)}
+.btn-device:hover{background:rgba(139,92,246,0.2)}
+.btn-kick{background:rgba(255,165,0,0.1);color:orange;border:1px solid rgba(255,165,0,0.2)}
+.btn-kick:hover{background:rgba(255,165,0,0.2)}
+.btn-edit{background:rgba(16,185,129,0.08);color:#34d399;border:1px solid rgba(16,185,129,0.15)}
+.btn-edit:hover{background:rgba(16,185,129,0.18)}
+.btn-delete{background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--border)}
+.btn-delete:hover{background:rgba(239,35,60,0.08);color:var(--crimson)}
+.btn-view{background:rgba(59,130,246,0.08);color:#60a5fa;border:1px solid rgba(59,130,246,0.15)}
+.btn-view:hover{background:rgba(59,130,246,0.18)}
+
+/* LOGS */
+.log-item{padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.log-item:last-child{border:none}
+.log-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.log-name{color:var(--text);font-weight:500;font-size:13px}
+.log-time{color:var(--muted);font-size:11px}
+.log-device{color:var(--muted);font-size:11px}
+
+/* SEARCH */
+.search-row{display:flex;gap:10px;margin-bottom:16px}
+.search-row input{flex:1;padding:10px 14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;color:white;font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s}
+.search-row input:focus{border-color:rgba(239,35,60,0.4)}
+.search-row input::placeholder{color:rgba(255,255,255,0.2)}
+.search-btn{padding:10px 20px;background:var(--crimson);color:white;border:none;border-radius:8px;font-family:'Manrope',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer}
+
+/* INVOICE DETAIL */
+.invoice-detail{background:rgba(239,35,60,0.03);border:1px solid rgba(239,35,60,0.15);border-radius:10px;padding:18px;margin-top:14px;display:none}
+.invoice-detail.show{display:block}
+.inv-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:12px}
+.inv-row:last-child{border:none}
+.inv-label{color:var(--muted)}
+.inv-value{color:white;font-weight:500}
+
+/* MSG */
+.msg{font-size:12px;margin-top:10px}
+.empty-msg{color:var(--muted);font-size:12px;text-align:center;padding:24px;letter-spacing:0.06em}
+.loading-msg{color:var(--muted);font-size:12px;padding:12px 0}
+.refresh-btn{font-size:10px;color:var(--crimson);cursor:pointer;background:transparent;border:1px solid rgba(239,35,60,0.25);padding:4px 12px;border-radius:6px;font-family:'Inter',sans-serif;letter-spacing:0.06em;transition:all 0.2s}
+.refresh-btn:hover{background:rgba(239,35,60,0.08)}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center;padding:24px}
+.modal.show{display:flex}
+.modal-card{background:rgba(0,0,0,0.9);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:600px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 0 60px rgba(239,35,60,0.1)}
+.modal-title{font-family:'Manrope',sans-serif;font-size:1.2rem;font-weight:800;color:var(--crimson);margin-bottom:20px}
+.modal-close{float:right;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--muted);transition:color 0.2s}
+.modal-close:hover{color:var(--crimson)}
+.modal-section{border-top:1px solid var(--border);margin:16px 0;padding-top:16px}
+.modal-section-title{font-size:9px;font-weight:700;color:var(--crimson);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-field{margin-bottom:12px}
+code{background:rgba(239,35,60,0.08);color:var(--crimson);padding:1px 6px;border-radius:4px;font-size:11px;border:1px solid rgba(239,35,60,0.15)}
+</style>
+</head>
+<body>
+
+<!-- Admin Login -->
+<div class="admin-login" id="adminLogin">
+  <h2>IDEAGEN</h2>
+  <div class="admin-login-sub">Admin Terminal</div>
+  <input type="password" id="adminPass" placeholder="Master Access Key" onkeydown="if(event.key==='Enter')adminLogin()">
+  <button onclick="adminLogin()">Initialize Terminal</button>
+  <div class="login-err" id="adminError"></div>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel" style="display:none;">
+  <div class="header">
+    <div>
+      <div class="header-logo">IDEA<span>GEN</span></div>
+      <div class="header-sub">Admin Terminal</div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Exit Terminal</button>
+  </div>
+
+  <div class="container">
+
+    <!-- Add User -->
+    <div class="card">
+      <div class="card-title">Add New User</div>
+      <div class="add-grid" style="margin-bottom:12px;">
+        <div class="form-field" style="margin:0"><label>Name</label><input type="text" id="newName" placeholder="e.g. Rahul"></div>
+        <div class="form-field" style="margin:0"><label>Access Code</label><input type="text" id="newCode" placeholder="e.g. RAHUL2024"></div>
+        <div class="form-field" style="margin:0"><label>Expires On</label><input type="date" id="newExpiry"></div>
+        <div class="form-field" style="margin:0"><label>Max Devices</label><input type="number" id="newMaxDevices" value="1" min="1" max="10"></div>
+        <button class="add-btn" onclick="addUser()">+ Add</button>
+      </div>
+      <div class="msg" id="addMsg"></div>
+    </div>
+
+    <!-- Users -->
+    <div class="card">
+      <div class="card-title">All Users <button class="refresh-btn" onclick="loadUsers()">↻ Refresh</button></div>
+      <div id="usersList"><div class="loading-msg">Loading users...</div></div>
+    </div>
+
+    <!-- Invoice Search -->
+    <div class="card">
+      <div class="card-title">Invoice Search</div>
+      <div class="search-row">
+        <input type="text" id="invoiceSearch" placeholder="Search by Invoice Number (e.g. INV-001)" onkeydown="if(event.key==='Enter')searchInvoice()">
+        <button class="search-btn" onclick="searchInvoice()">Search</button>
+      </div>
+      <div id="invoiceResult"></div>
+    </div>
+
+    <!-- Invoice History -->
+    <div class="card">
+      <div class="card-title">Invoice History <button class="refresh-btn" onclick="loadInvoices()">↻ Refresh</button></div>
+      <div id="invoicesList"><div class="loading-msg">Loading invoices...</div></div>
+    </div>
+
+    <!-- Login Logs -->
+    <div class="card">
+      <div class="card-title">Login Activity <button class="refresh-btn" onclick="loadLogs()">↻ Refresh</button></div>
+      <div id="logsList"><div class="loading-msg">Loading logs...</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal" id="editModal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Edit User Profile</div>
+    <input type="hidden" id="editUserId">
+    <div class="grid-2">
+      <div class="form-field"><label>Company Name</label><input type="text" id="editCompanyName" placeholder="e.g. Ramand Co."></div>
+      <div class="form-field"><label>Company Phone</label><input type="text" id="editCompanyPhone" placeholder="e.g. 9876543210"></div>
+    </div>
+    <div class="form-field"><label>Company Address</label><textarea id="editCompanyAddress" placeholder="Full address..."></textarea></div>
+    <div class="grid-2">
+      <div class="form-field"><label>GST Number</label><input type="text" id="editCompanyGst" placeholder="Optional"></div>
+      <div class="form-field"><label>Logo URL</label><input type="text" id="editCompanyLogo" placeholder="https://..."></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Bank Details</div>
+      <div class="grid-2">
+        <div class="form-field"><label>Bank Name</label><input type="text" id="editBankName" placeholder="e.g. HDFC Bank"></div>
+        <div class="form-field"><label>Account Holder</label><input type="text" id="editAccountHolder" placeholder="e.g. Rahul Kumar"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-field"><label>Account Number</label><input type="text" id="editAccountNumber" placeholder="e.g. 1234567890"></div>
+        <div class="form-field"><label>IFSC Code</label><input type="text" id="editIfsc" placeholder="e.g. HDFC0001234"></div>
+      </div>
+      <div class="form-field"><label>UPI ID</label><input type="text" id="editUpi" placeholder="e.g. rahul@upi"></div>
+    </div>
+    <button class="save-btn" onclick="saveUserDetails()" style="width:100%;padding:13px;margin-top:4px;">Save Profile</button>
+    <div class="msg" id="editMsg"></div>
+  </div>
+</div>
+
+<script>
+const EDGE_URL='https://ttxsbsmshnhvqlxgnfcc.supabase.co/functions/v1/auth';
+const ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eHNic21zaG5odnFseGduZmNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MTA1NzAsImV4cCI6MjA5MTQ4NjU3MH0.QNoXVzcNSz75FOFrdSJJB24dZ6qHpAdLKIIXwSCddCc';
+let adminToken=null;
+
+async function callEdge(action,payload){
+  const res=await fetch(EDGE_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON_KEY},body:JSON.stringify({action,payload})});
+  return res.json();
+}
+async function adminApi(op,userId,data){return callEdge('admin_action',{adminToken,operation:op,userId,data});}
+
+async function adminLogin(){
+  const pass=document.getElementById('adminPass').value;
+  const result=await callEdge('admin_login',{password:pass});
+  if(result.success){
+    adminToken=result.token;
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminPanel').style.display='block';
+    loadUsers();loadLogs();loadInvoices();
+  } else {
+    document.getElementById('adminError').textContent=result.error||'Wrong password.';
+  }
+}
+function logout(){document.getElementById('adminLogin').style.display='block';document.getElementById('adminPanel').style.display='none';document.getElementById('adminPass').value='';adminToken=null;}
+function closeModal(){document.getElementById('editModal').classList.remove('show');}
+
+function getStatus(u){
+  if(!u.is_active)return '<span class="badge inactive">Revoked</span>';
+  if(u.expires_at&&new Date(u.expires_at)<new Date())return '<span class="badge expired">Expired</span>';
+  return '<span class="badge active">Active</span>';
+}
+function fmtDate(dt){if(!dt)return '—';return new Date(dt).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function fmtDateOnly(dt){if(!dt)return '—';return new Date(dt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+function fmtMoney(n){return '₹'+parseFloat(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function parseDevice(ua){
+  if(!ua)return '🖥️ Unknown';
+  if(/iPhone/i.test(ua))return '📱 iPhone';
+  if(/Android/i.test(ua))return '📱 Android';
+  if(/iPad/i.test(ua))return '📱 iPad';
+  if(/Windows/i.test(ua))return '💻 Windows PC';
+  if(/Mac/i.test(ua))return '💻 Mac';
+  return '🖥️ Unknown';
+}
+
+async function loadUsers(){
+  const res=await adminApi('get_users');
+  const data=res.data;
+  const el=document.getElementById('usersList');
+  if(!data||!data.length){el.innerHTML='<div class="empty-msg">No users yet.</div>';return;}
+  let html='<table><thead><tr><th>Name</th><th>Code</th><th>Status</th><th>Expires</th><th>Last Login</th><th>Devices</th><th>Company</th><th>Actions</th></tr></thead><tbody>';
+  data.forEach(u=>{
+    const dev=u.active_devices?u.active_devices.length:0;
+    const maxDev=u.max_devices||1;
+    html+=`<tr>
+      <td><strong>${u.name}</strong></td>
+      <td><code>${u.access_code}</code></td>
+      <td>${getStatus(u)}</td>
+      <td style="font-size:11px">${u.expires_at?fmtDate(u.expires_at):'<span style="color:var(--muted)">Never</span>'}</td>
+      <td style="font-size:11px">${u.last_used?fmtDate(u.last_used):'<span style="color:var(--muted)">Never</span>'}</td>
+      <td><span class="device-pill">${dev}/${maxDev}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${u.company_name||'<em>Not set</em>'}</td>
+      <td style="white-space:nowrap">
+        ${u.is_active?`<button class="action-btn btn-revoke" onclick="revokeUser('${u.id}')">Revoke</button>`:`<button class="action-btn btn-enable" onclick="enableUser('${u.id}')">Enable</button>`}
+        <button class="action-btn btn-extend" onclick="extendUser('${u.id}','${u.expires_at||''}')">Extend</button>
+        <button class="action-btn btn-device" onclick="changeDevices('${u.id}',${maxDev})">Dev:${maxDev}</button>
+        <button class="action-btn btn-kick" onclick="kickUser('${u.id}')">Kick</button>
+        <button class="action-btn btn-edit" onclick='openEdit(${JSON.stringify(u).replace(/'/g,"&#39;")})'>Edit</button>
+        <button class="action-btn btn-delete" onclick="deleteUser('${u.id}')">Delete</button>
+      </td></tr>`;
+  });
+  html+='</tbody></table>';
+  el.innerHTML=html;
+}
+
+async function loadInvoices(){
+  const res=await adminApi('get_invoices');
+  const data=res.data;
+  const el=document.getElementById('invoicesList');
+  if(!data||!data.length){el.innerHTML='<div class="empty-msg">No invoices yet.</div>';return;}
+  let html='<table><thead><tr><th>Invoice #</th><th>User</th><th>Client</th><th>Amount</th><th>Date</th><th>Action</th></tr></thead><tbody>';
+  data.forEach(inv=>{
+    html+=`<tr>
+      <td><strong>${inv.invoice_number}</strong></td>
+      <td>${inv.user_name||'—'}</td>
+      <td>${inv.client_name||'—'}</td>
+      <td style="color:var(--crimson);font-weight:600">${fmtMoney(inv.grand_total)}</td>
+      <td style="font-size:11px">${fmtDateOnly(inv.created_at)}</td>
+      <td><button class="action-btn btn-view" onclick="searchInvoiceById('${inv.invoice_number}')">View</button></td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  el.innerHTML=html;
+}
+
+async function searchInvoice(){
+  const num=document.getElementById('invoiceSearch').value.trim().toUpperCase();
+  if(!num)return;
+  searchInvoiceById(num);
+}
+async function searchInvoiceById(num){
+  document.getElementById('invoiceSearch').value=num;
+  const res=await adminApi('get_invoice',null,{invoice_number:num});
+  const el=document.getElementById('invoiceResult');
+  if(!res.data){el.innerHTML='<div style="color:var(--crimson);font-size:12px;margin-top:10px;">— Invoice not found: '+num+' —</div>';return;}
+  const inv=res.data;
+  const rooms=inv.rooms||[];
+  let roomsHtml=rooms.map(r=>`<div style="margin-bottom:6px"><strong>${r.name}</strong> — ${fmtMoney(r.roomTotal)}</div>`).join('');
+  el.innerHTML=`<div class="invoice-detail show">
+    <div class="inv-row"><span class="inv-label">Invoice #</span><span class="inv-value">${inv.invoice_number}</span></div>
+    <div class="inv-row"><span class="inv-label">Date</span><span class="inv-value">${fmtDateOnly(inv.created_at)}</span></div>
+    <div class="inv-row"><span class="inv-label">Prepared By</span><span class="inv-value">${inv.user_name||'—'}</span></div>
+    <div class="inv-row"><span class="inv-label">Company</span><span class="inv-value">${inv.company_name||'—'}</span></div>
+    <div class="inv-row"><span class="inv-label">Client</span><span class="inv-value">${inv.client_name||'—'}</span></div>
+    <div class="inv-row"><span class="inv-label">Phone</span><span class="inv-value">${inv.client_phone||'—'}</span></div>
+    <div class="inv-row"><span class="inv-label">Rooms</span><span class="inv-value">${roomsHtml||'—'}</span></div>
+    <div class="inv-row"><span class="inv-label">Grand Total</span><span class="inv-value" style="color:var(--crimson);font-size:1.1rem;font-weight:700">${fmtMoney(inv.grand_total)}</span></div>
+  </div>`;
+}
+
+async function loadLogs(){
+  const res=await adminApi('get_logs');
+  const data=res.data;
+  const el=document.getElementById('logsList');
+  if(!data||!data.length){el.innerHTML='<div class="empty-msg">No login logs yet.</div>';return;}
+  let html='';
+  data.forEach(log=>{
+    html+=`<div class="log-item">
+      <div class="log-top"><span class="log-name">👤 ${log.user_name||'Unknown'}</span><span class="log-time">${fmtDate(log.accessed_at)}</span></div>
+      <div class="log-device">${parseDevice(log.device_info)} | ${log.device_info?log.device_info.substring(0,100):'No info'}</div>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+async function addUser(){
+  const name=document.getElementById('newName').value.trim();
+  const code=document.getElementById('newCode').value.trim().toUpperCase();
+  const expiry=document.getElementById('newExpiry').value;
+  const maxDev=parseInt(document.getElementById('newMaxDevices').value)||1;
+  const msgEl=document.getElementById('addMsg');
+  if(!name||!code){msgEl.style.color='var(--crimson)';msgEl.textContent='— Name and Code required —';return;}
+  const res=await adminApi('add_user',null,{name,access_code:code,is_active:true,max_devices:maxDev,active_devices:[],expires_at:expiry?new Date(expiry).toISOString():null});
+  if(res.success){
+    msgEl.style.color='#10b981';msgEl.textContent='✓ User "'+name+'" added! Code: '+code;
+    document.getElementById('newName').value='';document.getElementById('newCode').value='';document.getElementById('newExpiry').value='';document.getElementById('newMaxDevices').value='1';
+    loadUsers();
+  } else {msgEl.style.color='var(--crimson)';msgEl.textContent='— '+(res.error||'Code may already exist.')+ ' —';}
+}
+
+function openEdit(u){
+  document.getElementById('editUserId').value=u.id;
+  document.getElementById('editCompanyName').value=u.company_name||'';
+  document.getElementById('editCompanyPhone').value=u.company_phone||'';
+  document.getElementById('editCompanyAddress').value=u.company_address||'';
+  document.getElementById('editCompanyGst').value=u.company_gst||'';
+  document.getElementById('editCompanyLogo').value=u.company_logo||'';
+  document.getElementById('editBankName').value=u.bank_name||'';
+  document.getElementById('editAccountHolder').value=u.account_holder||'';
+  document.getElementById('editAccountNumber').value=u.account_number||'';
+  document.getElementById('editIfsc').value=u.ifsc_code||'';
+  document.getElementById('editUpi').value=u.upi_id||'';
+  document.getElementById('editMsg').textContent='';
+  document.getElementById('editModal').classList.add('show');
+}
+async function saveUserDetails(){
+  const id=document.getElementById('editUserId').value;
+  const body={company_name:document.getElementById('editCompanyName').value.trim(),company_phone:document.getElementById('editCompanyPhone').value.trim(),company_address:document.getElementById('editCompanyAddress').value.trim(),company_gst:document.getElementById('editCompanyGst').value.trim(),company_logo:document.getElementById('editCompanyLogo').value.trim(),bank_name:document.getElementById('editBankName').value.trim(),account_holder:document.getElementById('editAccountHolder').value.trim(),account_number:document.getElementById('editAccountNumber').value.trim(),ifsc_code:document.getElementById('editIfsc').value.trim(),upi_id:document.getElementById('editUpi').value.trim()};
+  const res=await adminApi('update_user',id,body);
+  const msgEl=document.getElementById('editMsg');
+  if(res.success){msgEl.style.color='#10b981';msgEl.textContent='✓ Profile saved!';loadUsers();setTimeout(()=>closeModal(),1200);}
+  else{msgEl.style.color='var(--crimson)';msgEl.textContent='— '+(res.error||'Error saving.')+ ' —';}
+}
+
+async function revokeUser(id){if(!confirm('Revoke this user?'))return;const res=await adminApi('update_user',id,{is_active:false});if(res.success){alert('✓ Access revoked.');loadUsers();}else alert('Error: '+(res.error||'Try again.'));}
+async function enableUser(id){const res=await adminApi('update_user',id,{is_active:true});if(res.success){alert('✓ Access enabled.');loadUsers();}else alert('Error.');}
+async function extendUser(id,cur){const days=prompt('Extend by how many days?');if(!days||isNaN(days)||parseInt(days)<=0)return;let base=new Date();if(cur){const c=new Date(cur);if(c>base)base=c;}base.setDate(base.getDate()+parseInt(days));const res=await adminApi('update_user',id,{expires_at:base.toISOString(),is_active:true});if(res.success){alert('✓ Extended!\nNew expiry: '+base.toLocaleDateString('en-IN'));loadUsers();}else alert('Error.');}
+async function changeDevices(id,cur){const n=prompt('Max devices? (current: '+cur+')',cur);if(!n||isNaN(n)||parseInt(n)<1)return;const res=await adminApi('update_user',id,{max_devices:parseInt(n)});if(res.success){alert('✓ Device limit: '+n);loadUsers();}else alert('Error.');}
+async function kickUser(id){if(!confirm('Remove all devices?'))return;const res=await adminApi('update_user',id,{active_devices:[],device_token:null});if(res.success){alert('✓ All devices kicked!');loadUsers();}else alert('Error.');}
+async function deleteUser(id){if(!confirm('Permanently delete this user?'))return;const res=await adminApi('delete_user',id);if(res.success){alert('✓ User deleted!');loadUsers();}else alert('Error: '+(res.error||'Try again.'));}
+</script>
+</body>
+</html>

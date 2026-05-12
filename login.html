@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IdeaGen — Secure Access</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --crimson: #ef233c;
+  --crimson-dark: #d90429;
+  --crimson-glow: rgba(239,35,60,0.15);
+  --bg: #000000;
+  --surface: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(239,35,60,0.4);
+  --text: #f8f9fa;
+  --muted: #8d99ae;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body {
+  font-family:'Inter',sans-serif;
+  background:#000;
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(239,35,60,0.12) 0%, transparent 60%),
+    linear-gradient(rgba(239,35,60,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239,35,60,0.025) 1px, transparent 1px);
+  background-size:100% 100%, 48px 48px, 48px 48px;
+}
+.stars {
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+}
+.star {
+  position:absolute;border-radius:50%;background:white;
+  animation:twinkle var(--d,3s) ease-in-out infinite;
+  animation-delay:var(--delay,0s);
+}
+@keyframes twinkle {
+  0%,100%{opacity:0.1;transform:scale(1)}
+  50%{opacity:0.6;transform:scale(1.2)}
+}
+.card {
+  position:relative;z-index:10;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(24px);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:48px 40px;
+  width:100%;
+  max-width:420px;
+  box-shadow:0 0 60px rgba(239,35,60,0.08), 0 24px 48px rgba(0,0,0,0.6);
+  animation:slideUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+  transition:border-color 0.3s;
+}
+.card:hover{border-color:rgba(239,35,60,0.2)}
+@keyframes slideUp {
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.logo {
+  text-align:center;
+  margin-bottom:36px;
+}
+.logo-title {
+  font-family:'Manrope',sans-serif;
+  font-size:2.2rem;
+  font-weight:800;
+  letter-spacing:-0.03em;
+  color:var(--crimson);
+}
+.logo-title span{color:white}
+.logo-sub {
+  font-size:9px;
+  letter-spacing:0.35em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-top:6px;
+}
+.divider {
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(239,35,60,0.4),transparent);
+  margin:0 auto 32px;
+  width:60%;
+}
+.field {
+  margin-bottom:20px;
+}
+.field label {
+  display:block;
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.field input {
+  width:100%;
+  padding:14px 16px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  border-bottom:2px solid rgba(255,255,255,0.1);
+  border-radius:8px;
+  color:white;
+  font-family:'Inter',sans-serif;
+  font-size:1rem;
+  outline:none;
+  transition:all 0.2s;
+  letter-spacing:0.04em;
+}
+.field input:focus {
+  background:rgba(255,255,255,0.05);
+  border-bottom-color:var(--crimson);
+  box-shadow:0 4px 16px rgba(239,35,60,0.12);
+}
+.field input::placeholder{color:rgba(255,255,255,0.2)}
+.btn {
+  width:100%;
+  padding:15px;
+  background:var(--crimson);
+  color:white;
+  border:none;
+  border-radius:10px;
+  font-family:'Manrope',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:all 0.3s;
+  box-shadow:0 4px 20px rgba(239,35,60,0.35);
+}
+.btn:hover{background:var(--crimson-dark);transform:translateY(-1px);box-shadow:0 8px 28px rgba(239,35,60,0.5)}
+.btn:active{transform:translateY(0)}
+.btn::after {
+  content:'';position:absolute;
+  top:-50%;left:-100%;
+  width:60%;height:200%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+  transform:skewX(-20deg);
+  transition:0.6s;
+}
+.btn:hover::after{left:150%}
+.btn:disabled{background:#333;cursor:not-allowed;transform:none;box-shadow:none}
+.error-msg {
+  text-align:center;
+  color:var(--crimson);
+  font-size:11px;
+  min-height:16px;
+  margin-top:12px;
+  letter-spacing:0.04em;
+}
+.loading-dot {
+  display:inline-block;
+  animation:pulse 1s infinite;
+}
+@keyframes pulse{0%,100%{opacity:0.3}50%{opacity:1}}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="card">
+  <div class="logo">
+    <div class="logo-title">IDEA<span>GEN</span></div>
+    <div class="logo-sub">Secure Access Terminal</div>
+  </div>
+  <div class="divider"></div>
+  <div class="field">
+    <label>Your Name</label>
+    <input type="text" id="userName" placeholder="Enter your name" autocomplete="off">
+  </div>
+  <div class="field">
+    <label>Access Key</label>
+    <input type="password" id="accessCode" placeholder="••••••••••" autocomplete="off" onkeydown="if(event.key==='Enter')login()">
+  </div>
+  <button class="btn" id="loginBtn" onclick="login()">Initialize Access</button>
+  <div class="error-msg" id="errorMsg"></div>
+</div>
+
+<script>
+// Generate stars
+const starsEl = document.getElementById('stars');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const size=Math.random()*2+0.5;
+  s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*4}s`;
+  starsEl.appendChild(s);
+}
+
+const EDGE_URL = 'https://ttxsbsmshnhvqlxgnfcc.supabase.co/functions/v1/auth';
+const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eHNic21zaG5odnFseGduZmNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MTA1NzAsImV4cCI6MjA5MTQ4NjU3MH0.QNoXVzcNSz75FOFrdSJJB24dZ6qHpAdLKIIXwSCddCc';
+
+async function callEdge(action,payload){
+  const res=await fetch(EDGE_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+ANON_KEY},
+    body:JSON.stringify({action,payload})
+  });
+  return res.json();
+}
+
+async function login(){
+  const name=document.getElementById('userName').value.trim();
+  const code=document.getElementById('accessCode').value.trim().toUpperCase();
+  const errEl=document.getElementById('errorMsg');
+  const btn=document.getElementById('loginBtn');
+  errEl.textContent='';
+  if(!name){errEl.textContent='— Name required —';return}
+  if(!code){errEl.textContent='— Access key required —';return}
+  btn.disabled=true;
+  btn.innerHTML='<span class="loading-dot">●</span> Authenticating...';
+  try{
+    const storageKey='fc_token_'+code;
+    const existingToken=localStorage.getItem(storageKey);
+    const result=await callEdge('login',{code,deviceToken:existingToken,name,deviceInfo:navigator.userAgent.substring(0,150)});
+    if(result.error)throw new Error(result.error);
+    if(!result.user||!result.user.id)throw new Error('Authentication failed. Try again.');
+    localStorage.setItem(storageKey,result.token);
+    sessionStorage.setItem('fc_user',JSON.stringify({id:result.user.id,name,code,token:result.token}));
+    window.location.href='calculator.html';
+  }catch(err){
+    errEl.textContent='— '+err.message+' —';
+    btn.disabled=false;
+    btn.textContent='Initialize Access';
+  }
+}
+</script>
+</body>
+</html>
