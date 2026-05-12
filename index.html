@@ -33,10 +33,20 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;ali
 .hero h1 em{color:var(--crimson);font-style:normal}
 .hero-desc{font-size:1rem;color:var(--muted);line-height:1.7;font-weight:300;margin-bottom:36px;max-width:480px}
 .hero-btns{display:flex;gap:14px;flex-wrap:wrap}
-.btn-primary{padding:14px 32px;background:var(--crimson);color:white;border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s;box-shadow:0 4px 20px rgba(239,35,60,0.35);position:relative;overflow:hidden}
-.btn-primary:hover{background:var(--crimson-dark);transform:translateY(-2px);box-shadow:0 8px 28px rgba(239,35,60,0.5)}
-.btn-secondary{padding:14px 28px;background:transparent;color:white;border:1px solid rgba(255,255,255,0.15);border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s}
-.btn-secondary:hover{border-color:var(--crimson);color:var(--crimson)}
+.btn-primary{padding:14px 32px;background:var(--crimson);color:white;border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.3s;box-shadow:0 4px 20px rgba(239,35,60,0.35);position:relative;overflow:hidden;animation:pulse-btn 2.5s ease-in-out infinite}
+.btn-primary::before{content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,0.2);border-radius:50%;transform:translate(-50%,-50%);transition:width 0.5s,height 0.5s}
+.btn-primary:hover::before{width:300px;height:300px}
+.btn-primary:hover{background:var(--crimson-dark);transform:translateY(-3px);box-shadow:0 12px 32px rgba(239,35,60,0.6)}
+@keyframes pulse-btn{0%,100%{box-shadow:0 4px 20px rgba(239,35,60,0.35)}50%{box-shadow:0 4px 32px rgba(239,35,60,0.7),0 0 0 6px rgba(239,35,60,0.1)}}
+.btn-secondary{padding:14px 28px;background:transparent;color:white;border:1px solid rgba(255,255,255,0.15);border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.3s;position:relative;overflow:hidden}
+.btn-secondary::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent);transform:translateX(-100%);transition:transform 0.5s}
+.btn-secondary:hover::after{transform:translateX(100%)}
+.btn-secondary:hover{border-color:var(--crimson);color:var(--crimson);transform:translateY(-3px);box-shadow:0 8px 24px rgba(239,35,60,0.2)}
+.btn-curtain{padding:14px 28px;background:transparent;color:white;border:1px solid rgba(239,35,60,0.4);border-radius:10px;font-family:'Manrope',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all 0.3s;position:relative;overflow:hidden;animation:shimmer-border 3s ease-in-out infinite}
+.btn-curtain:hover{border-color:var(--crimson);color:var(--crimson);transform:translateY(-3px);box-shadow:0 8px 24px rgba(239,35,60,0.25)}
+.btn-curtain .needle{display:inline-block;animation:needle-sew 1.2s ease-in-out infinite}
+@keyframes needle-sew{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-4px) rotate(10deg)}}
+@keyframes shimmer-border{0%,100%{border-color:rgba(239,35,60,0.4)}50%{border-color:rgba(239,35,60,0.9)}}
 
 /* MOCKUP CARD */
 .mockup{background:rgba(0,0,0,0.7);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,0.6),0 0 40px rgba(239,35,60,0.06);animation:float 5s ease-in-out infinite;position:relative}
@@ -162,6 +172,7 @@ footer{background:rgba(255,255,255,0.01);border-top:1px solid var(--border);padd
       <div class="hero-btns">
         <a href="#trial" class="btn-primary">Start Free Trial →</a>
         <a href="login.html" class="btn-secondary">Access Terminal</a>
+        <a href="https://sahilvip124-pixel.github.io/stitching-terminal/" class="btn-curtain" target="_blank"><span class="needle">🪡</span> Stitching Terminal</a>
       </div>
     </div>
     <div style="position:relative;z-index:1">
